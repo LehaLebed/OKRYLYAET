@@ -1,5 +1,13 @@
 # OKRYLYAET
 
+## Catalog Builder
+
+The protected Control Panel now contains the Catalog Builder at
+`/control/catalog`: Vehicles, Products, Configurations, Prices, Media and
+Publications. See [catalog management](docs/architecture/catalog-management.md)
+and the permanent [Decision Book](docs/decision-book.md) before changing
+catalog behaviour.
+
 OKRYLYAET is a manufacturer of durable fiberglass automotive body parts, based in Vladivostok. This repository will become the company platform: a public, SEO-first catalogue and a protected manufacturer workspace for catalog, stock, production, warehouse, customer, and content operations.
 
 This is **not** an online-shop template. The product model must represent what the company makes, where it is available, and how it is manufactured.

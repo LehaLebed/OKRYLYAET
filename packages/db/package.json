@@ -11,7 +11,8 @@
     "./product-configurator-read-model": "./src/product-configurator-read-model.ts",
     "./product-option-read-model": "./src/product-option-read-model.ts",
     "./configuration-builder-read-model": "./src/configuration-builder-read-model.ts",
-    "./production-jobs": "./src/production-jobs.ts"
+    "./production-jobs": "./src/production-jobs.ts",
+    "./catalog-management": "./src/catalog-management.ts"
     ,"./production-commands": "./src/production-commands.ts"
   },
   "scripts": {
@@ -21,6 +22,7 @@
     "seed": "tsx src/seed/index.ts"
   },
   "dependencies": {
+    "@okrylyaet/validation": "workspace:*",
     "dotenv": "^16.6.1",
     "drizzle-orm": "^0.39.3",
     "pg": "^8.13.3"

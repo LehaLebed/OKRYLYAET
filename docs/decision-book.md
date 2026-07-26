@@ -30,6 +30,31 @@ save time, reduce mistakes, improve quality, and preserve practical knowledge.
 
 Document a new workflow decision here before it becomes a cross-module rule.
 
+## Catalog Authorship
+
+### Decision
+
+Everything visible on the public website originates in the Control Panel. The
+public website is a read model of canonical published catalog data.
+
+### Reason
+
+The owner must be able to create, validate and publish catalog information
+without SQL, seed files or source-code changes.
+
+### Consequences
+
+- Control creates and changes canonical vehicles, products, configuration,
+  media associations, price revisions and publication states.
+- Public pages do not carry demo-only product definitions or repair missing
+  catalog facts.
+- A product stays invisible until its publication guard passes.
+
+### Future notes
+
+The object-storage upload adapter may change, but `media_asset` and its
+canonical associations must remain the source of truth.
+
 ## Public Vehicle Taxonomy
 
 ### Decision
