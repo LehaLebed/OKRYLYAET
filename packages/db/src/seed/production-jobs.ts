@@ -16,6 +16,7 @@ import {
   productionJobOperation,
   productionOperation,
   productionStageDefinition,
+  productionStageTransition,
   vehicleBody,
   vehicleModel,
 } from '../schema';
@@ -57,6 +58,10 @@ export async function seedProductionJobs(): Promise<void> {
       .returning({ id: productionStageDefinition.id });
     stageIds.set(code, stage!.id);
   }
+  const transitions = [
+    ['new', 'scheduled', 'START_SCHEDULING', 'Начать планирование', false], ['scheduled', 'forming', 'START_FORMING', 'Начать формование', false], ['forming', 'demolding', 'FINISH_FORMING', 'Завершить формование', false], ['demolding', 'trimming', 'DEMOLD_PRODUCT', 'Извлечь изделие', false], ['trimming', 'preparation', 'FINISH_TRIMMING', 'Завершить обрезку', false], ['preparation', 'embedded_inserts', 'FINISH_PREPARATION', 'Завершить подготовку', false], ['embedded_inserts', 'quality_control', 'START_QC', 'Передать на контроль', false], ['quality_control', 'packaging', 'QC_PASSED', 'QC пройден', false], ['quality_control', 'preparation', 'QC_FAILED', 'QC не пройден · вернуть в подготовку', true], ['packaging', 'warehouse', 'FINISH_PACKAGING', 'Завершить упаковку', false], ['warehouse', 'completed', 'COMPLETE_PRODUCTION', 'Завершить производство', false],
+  ] as const;
+  for (const [sortOrder, [from, to, code, label, requiresNote]] of transitions.entries()) await db.insert(productionStageTransition).values({ fromStageDefinitionId: stageIds.get(from)!, toStageDefinitionId: stageIds.get(to)!, commandCode: code, commandLabel: label, requiresNote, sortOrder }).onConflictDoUpdate({ target: productionStageTransition.commandCode, set: { commandLabel: label, requiresNote, sortOrder, active: true, archivedAt: null } });
 
   const [lc100Product] = await db.select({ id: product.id }).from(product).where(eq(product.slug, 'front-fender')).limit(1);
   const [lc100Body] = await db.select({ id: vehicleBody.id }).from(vehicleBody)

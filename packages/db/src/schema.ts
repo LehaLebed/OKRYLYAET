@@ -817,6 +817,10 @@ export const productionStageDefinition = pgTable('production_stage_definition', 
   archivedAt: timestamp('archived_at', { withTimezone: true }),
 }, (table) => [uniqueIndex('production_stage_definition_code_uq').on(table.code), uniqueIndex('production_stage_definition_sort_uq').on(table.sortOrder)]);
 
+export const productionStageTransition = pgTable('production_stage_transition', {
+  id: uuid('id').primaryKey().defaultRandom(), fromStageDefinitionId: uuid('from_stage_definition_id').notNull().references(() => productionStageDefinition.id, { onDelete: 'restrict' }), toStageDefinitionId: uuid('to_stage_definition_id').notNull().references(() => productionStageDefinition.id, { onDelete: 'restrict' }), commandCode: text('command_code').notNull(), commandLabel: text('command_label').notNull(), requiresNote: boolean('requires_note').notNull().default(false), sortOrder: integer('sort_order').notNull().default(0), active: boolean('active').notNull().default(true), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(), archivedAt: timestamp('archived_at', { withTimezone: true }),
+}, (table) => [uniqueIndex('production_stage_transition_command_uq').on(table.commandCode), uniqueIndex('production_stage_transition_pair_uq').on(table.fromStageDefinitionId, table.toStageDefinitionId), index('production_stage_transition_from_idx').on(table.fromStageDefinitionId, table.sortOrder)]);
+
 /** A commercial/manufacturing context which may link two independent physical jobs. */
 export const productionGroup = pgTable('production_group', {
   id: uuid('id').primaryKey().defaultRandom(),
