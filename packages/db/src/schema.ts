@@ -640,6 +640,7 @@ export const productOption = pgTable('product_option', {
   customerReceivesText: text('customer_receives_text'),
   recommendedWhenText: text('recommended_when_text'),
   inputType: text('input_type').notNull(),
+  publicationStatus: text('publication_status').notNull().default('draft'),
   active: boolean('active').notNull().default(true),
   sortOrder: integer('sort_order').notNull().default(0),
   manufacturingInstructions: text('manufacturing_instructions'),
@@ -798,6 +799,45 @@ export const productConfigurationScenario = pgTable('product_configuration_scena
 export const productConfigurationGroup = pgTable('product_configuration_group', {
   id: uuid('id').primaryKey().defaultRandom(), productConfigurationScenarioId: uuid('product_configuration_scenario_id').notNull().references(() => productConfigurationScenario.id, { onDelete: 'restrict' }), code: text('code').notNull(), customerTitle: text('customer_title').notNull(), customerDescription: text('customer_description'), internalDescription: text('internal_description'), required: boolean('required').notNull().default(false), presentationType: text('presentation_type').notNull().default('radio_cards'), displayScope: text('display_scope').notNull().default('whole_item'), helpMediaAssetId: uuid('help_media_asset_id').references(() => mediaAsset.id, { onDelete: 'restrict' }), active: boolean('active').notNull().default(true), sortOrder: integer('sort_order').notNull().default(0), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(), updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(), archivedAt: timestamp('archived_at', { withTimezone: true }),
 }, (table) => [uniqueIndex('product_configuration_group_uq').on(table.productConfigurationScenarioId, table.code), uniqueIndex('product_configuration_group_sort_uq').on(table.productConfigurationScenarioId, table.sortOrder)]);
+/**
+ * Explicit scenario/group membership for a product option assignment. The legacy
+ * `product_configuration_group_id` remains supported while existing scenarios
+ * are progressively represented here.
+ */
+export const productConfigurationGroupOption = pgTable('product_configuration_group_option', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  productConfigurationGroupId: uuid('product_configuration_group_id').notNull().references(() => productConfigurationGroup.id, { onDelete: 'restrict' }),
+  productOptionAssignmentId: uuid('product_option_assignment_id').notNull().references(() => productOptionAssignment.id, { onDelete: 'restrict' }),
+  active: boolean('active').notNull().default(true),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  archivedAt: timestamp('archived_at', { withTimezone: true }),
+}, (table) => [
+  uniqueIndex('product_configuration_group_option_uq').on(table.productConfigurationGroupId, table.productOptionAssignmentId),
+  uniqueIndex('product_configuration_group_option_sort_uq').on(table.productConfigurationGroupId, table.sortOrder),
+  index('product_configuration_group_option_assignment_idx').on(table.productOptionAssignmentId),
+]);
+/** Append-only commercial-effect revisions; the active revision is used by read models. */
+export const productOptionPriceEffectRevision = pgTable('product_option_price_effect_revision', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  productOptionAssignmentId: uuid('product_option_assignment_id').notNull().references(() => productOptionAssignment.id, { onDelete: 'restrict' }),
+  productOptionChoiceId: uuid('product_option_choice_id').notNull().references(() => productOptionChoice.id, { onDelete: 'restrict' }),
+  effectType: text('effect_type').notNull().default('none'),
+  amountMinor: integer('amount_minor').notNull().default(0),
+  percentageBasisPoints: integer('percentage_basis_points'),
+  validFrom: timestamp('valid_from', { withTimezone: true }).notNull().defaultNow(),
+  validTo: timestamp('valid_to', { withTimezone: true }),
+  status: text('status').notNull().default('active'),
+  approvedBySubject: text('approved_by_subject'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  archivedAt: timestamp('archived_at', { withTimezone: true }),
+}, (table) => [
+  uniqueIndex('product_option_price_effect_revision_uq').on(table.productOptionAssignmentId, table.productOptionChoiceId, table.validFrom),
+  index('product_option_price_effect_active_idx').on(table.productOptionAssignmentId, table.productOptionChoiceId, table.status, table.validFrom),
+  check('product_option_price_effect_kind_check', sql`(${table.effectType} IN ('none', 'fixed_amount', 'percentage'))`),
+  check('product_option_price_effect_percentage_check', sql`(${table.effectType} <> 'percentage' OR ${table.percentageBasisPoints} IS NOT NULL)`),
+]);
 export const configurationTemplate = pgTable('configuration_template', { id: uuid('id').primaryKey().defaultRandom(), code: text('code').notNull(), name: text('name').notNull(), description: text('description'), active: boolean('active').notNull().default(true), sortOrder: integer('sort_order').notNull().default(0), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(), updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(), archivedAt: timestamp('archived_at', { withTimezone: true }) }, (table) => [uniqueIndex('configuration_template_code_uq').on(table.code)]);
 export const productionOperation = pgTable('production_operation', { id: uuid('id').primaryKey().defaultRandom(), code: text('code').notNull(), internalTitle: text('internal_title').notNull(), instruction: text('instruction'), productionStage: text('production_stage').notNull(), estimatedDurationMinutes: integer('estimated_duration_minutes').notNull().default(0), requiredPermissionCode: text('required_permission_code'), instructionMediaAssetId: uuid('instruction_media_asset_id').references(() => mediaAsset.id, { onDelete: 'restrict' }), resultQcGuidance: text('result_qc_guidance'), active: boolean('active').notNull().default(true), sortPriority: integer('sort_priority').notNull().default(0), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(), updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(), archivedAt: timestamp('archived_at', { withTimezone: true }) }, (table) => [uniqueIndex('production_operation_code_uq').on(table.code)]);
 export const productProductionOperation = pgTable('product_production_operation', { id: uuid('id').primaryKey().defaultRandom(), productId: uuid('product_id').notNull().references(() => product.id, { onDelete: 'restrict' }), productionOperationId: uuid('production_operation_id').notNull().references(() => productionOperation.id, { onDelete: 'restrict' }), appliesScope: text('applies_scope').notNull().default('whole_item'), sortOrder: integer('sort_order').notNull().default(0), active: boolean('active').notNull().default(true), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(), archivedAt: timestamp('archived_at', { withTimezone: true }) }, (table) => [uniqueIndex('product_production_operation_uq').on(table.productId, table.productionOperationId, table.appliesScope)]);
@@ -897,3 +937,136 @@ export const productionJobQualityInspection = pgTable('production_job_quality_in
   comment: text('comment'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [index('production_job_quality_inspection_idx').on(table.productionJobId, table.createdAt.desc())]);
+
+/**
+ * Customer is the commercial identity before an inquiry becomes a quotation or
+ * order. A phone number is the minimum reliable contact for pickup; regional
+ * delivery requirements are enforced at the order boundary.
+ */
+export const customer = pgTable('customer', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  fullName: text('full_name'),
+  phone: text('phone').notNull(),
+  email: text('email'),
+  city: text('city'),
+  fulfillmentPreference: text('fulfillment_preference').notNull().default('not_specified'),
+  preferredTransportCompany: text('preferred_transport_company'),
+  messengerPreference: text('messenger_preference'),
+  notes: text('notes'),
+  status: text('status').notNull().default('active'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  archivedAt: timestamp('archived_at', { withTimezone: true }),
+}, (table) => [
+  index('customer_phone_idx').on(table.phone),
+  index('customer_active_updated_idx').on(table.status, table.updatedAt.desc()),
+  check('customer_fulfillment_preference_check', sql`${table.fulfillmentPreference} IN ('not_specified', 'pickup', 'shipping')`),
+  check('customer_status_check', sql`${table.status} IN ('active', 'archived')`),
+]);
+
+/** A customer's own vehicle remains a reference to the canonical public body. */
+export const customerVehicle = pgTable('customer_vehicle', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  customerId: uuid('customer_id').notNull().references(() => customer.id, { onDelete: 'restrict' }),
+  vehicleBodyId: uuid('vehicle_body_id').notNull().references(() => vehicleBody.id, { onDelete: 'restrict' }),
+  registrationNote: text('registration_note'),
+  notes: text('notes'),
+  isPrimary: boolean('is_primary').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  archivedAt: timestamp('archived_at', { withTimezone: true }),
+}, (table) => [uniqueIndex('customer_vehicle_uq').on(table.customerId, table.vehicleBodyId)]);
+
+/** The raw pre-order conversation. It never constitutes an order on its own. */
+export const customerInquiry = pgTable('customer_inquiry', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  customerId: uuid('customer_id').notNull().references(() => customer.id, { onDelete: 'restrict' }),
+  source: text('source').notNull(),
+  status: text('status').notNull().default('new'),
+  context: text('context').notNull(),
+  vehicleBodyId: uuid('vehicle_body_id').references(() => vehicleBody.id, { onDelete: 'restrict' }),
+  sellableItemId: uuid('sellable_item_id').references(() => sellableItem.id, { onDelete: 'restrict' }),
+  configurationDraft: jsonb('configuration_draft'),
+  assignedToSubject: text('assigned_to_subject'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  closedAt: timestamp('closed_at', { withTimezone: true }),
+}, (table) => [
+  index('customer_inquiry_customer_idx').on(table.customerId, table.createdAt.desc()),
+  index('customer_inquiry_status_idx').on(table.status, table.createdAt.desc()),
+  check('customer_inquiry_source_check', sql`${table.source} IN ('farpost', 'avito', 'website', 'phone', 'messenger', 'walk_in', 'manual')`),
+  check('customer_inquiry_status_check', sql`${table.status} IN ('new', 'discussing', 'waiting_customer', 'quoted', 'closed_won', 'closed_lost')`),
+]);
+
+/** Canonical internal order foundation. Payment records remain a later module. */
+export const customerOrder = pgTable('customer_order', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  orderNumber: text('order_number').notNull(),
+  customerId: uuid('customer_id').notNull().references(() => customer.id, { onDelete: 'restrict' }),
+  inquiryId: uuid('inquiry_id').references(() => customerInquiry.id, { onDelete: 'restrict' }),
+  status: text('status').notNull().default('draft'),
+  fulfillmentMethod: text('fulfillment_method').notNull(),
+  recipientName: text('recipient_name'),
+  recipientPhone: text('recipient_phone').notNull(),
+  destinationCity: text('destination_city'),
+  transportCompany: text('transport_company'),
+  customerNotes: text('customer_notes'),
+  productionAuthorizationMethod: text('production_authorization_method'),
+  productionAuthorizedBySubject: text('production_authorized_by_subject'),
+  productionAuthorizedAt: timestamp('production_authorized_at', { withTimezone: true }),
+  productionAuthorizationReason: text('production_authorization_reason'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+}, (table) => [
+  uniqueIndex('customer_order_number_uq').on(table.orderNumber),
+  index('customer_order_customer_idx').on(table.customerId, table.createdAt.desc()),
+  index('customer_order_status_idx').on(table.status, table.createdAt.desc()),
+  check('customer_order_status_check', sql`${table.status} IN ('draft', 'awaiting_confirmation', 'confirmed', 'in_fulfillment', 'completed', 'cancelled')`),
+  check('customer_order_fulfillment_check', sql`${table.fulfillmentMethod} IN ('pickup', 'transport_company')`),
+  check('customer_order_authorization_check', sql`${table.productionAuthorizationMethod} IS NULL OR ${table.productionAuthorizationMethod} IN ('payment_condition_met', 'owner_manual_override')`),
+  check('customer_order_shipping_requirements', sql`${table.fulfillmentMethod} <> 'transport_company' OR (${table.recipientName} IS NOT NULL AND ${table.destinationCity} IS NOT NULL AND ${table.transportCompany} IS NOT NULL)`),
+]);
+
+/** Frozen commercial/configuration data belongs to the order line, not the product. */
+export const customerOrderItem = pgTable('customer_order_item', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  customerOrderId: uuid('customer_order_id').notNull().references(() => customerOrder.id, { onDelete: 'restrict' }),
+  sellableItemId: uuid('sellable_item_id').notNull().references(() => sellableItem.id, { onDelete: 'restrict' }),
+  selectedProductVariantId: uuid('selected_product_variant_id').references(() => productVariant.id, { onDelete: 'restrict' }),
+  productionGroupId: uuid('production_group_id').references(() => productionGroup.id, { onDelete: 'restrict' }),
+  quantity: integer('quantity').notNull().default(1),
+  fulfillmentStatus: text('fulfillment_status').notNull().default('unplanned'),
+  acceptedConfigurationSnapshot: jsonb('accepted_configuration_snapshot'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+}, (table) => [
+  index('customer_order_item_order_idx').on(table.customerOrderId),
+  index('customer_order_item_group_idx').on(table.productionGroupId),
+  check('customer_order_item_quantity_check', sql`${table.quantity} > 0`),
+  check('customer_order_item_fulfillment_check', sql`${table.fulfillmentStatus} IN ('unplanned', 'reserved', 'production_needed', 'in_production', 'ready', 'cancelled')`),
+]);
+
+/** Links the canonical inventory reservation to the commercial order line. */
+export const customerOrderItemReservation = pgTable('customer_order_item_reservation', {
+  customerOrderItemId: uuid('customer_order_item_id').notNull().references(() => customerOrderItem.id, { onDelete: 'restrict' }),
+  inventoryReservationId: uuid('inventory_reservation_id').notNull().references(() => inventoryReservation.id, { onDelete: 'restrict' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [uniqueIndex('customer_order_item_reservation_uq').on(table.customerOrderItemId, table.inventoryReservationId), uniqueIndex('customer_order_item_active_reservation_uq').on(table.inventoryReservationId)]);
+
+/** Append-only customer history; business actions write events rather than editing a timeline. */
+export const customerTimelineEvent = pgTable('customer_timeline_event', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  customerId: uuid('customer_id').notNull().references(() => customer.id, { onDelete: 'restrict' }),
+  eventType: text('event_type').notNull(),
+  actorSubject: text('actor_subject'),
+  inquiryId: uuid('inquiry_id').references(() => customerInquiry.id, { onDelete: 'restrict' }),
+  customerOrderId: uuid('customer_order_id').references(() => customerOrder.id, { onDelete: 'restrict' }),
+  productionGroupId: uuid('production_group_id').references(() => productionGroup.id, { onDelete: 'restrict' }),
+  inventoryReservationId: uuid('inventory_reservation_id').references(() => inventoryReservation.id, { onDelete: 'restrict' }),
+  payload: jsonb('payload').notNull().default({}),
+  occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index('customer_timeline_customer_idx').on(table.customerId, table.occurredAt.desc()),
+  check('customer_timeline_event_type_check', sql`${table.eventType} IN ('customer_created', 'inquiry_created', 'reservation_created', 'production_started', 'shipment_recorded', 'cancellation_recorded', 'note_recorded')`),
+]);

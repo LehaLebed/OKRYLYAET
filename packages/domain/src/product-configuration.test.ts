@@ -44,4 +44,8 @@ describe('product configuration', () => {
     expect(validateConfiguration(complete, [{ assignmentId: 'molding', choiceIds: ['narrow', 'wide'] }], { side: 'left' }).valid).toBe(false);
     expect(validateConfiguration(complete, [{ assignmentId: 'mirror', choiceIds: ['mirror-yes'] }], { side: 'right' }).valid).toBe(false);
   });
+  it('supports an explicit percentage effect without changing the generic renderer contract', () => {
+    const percentageOption: ConfigurableOption = { assignmentId: 'finish', code: 'FINISH', publicName: 'Покрытие', inputType: 'single_choice', choices: [{ id: 'premium', code: 'PREMIUM', publicName: 'Особое', internalProductionName: 'Особое', priceEffectType: 'percentage', percentageBasisPoints: 1_000 }] };
+    expect(calculateConfiguration(100_000, [percentageOption], [{ assignmentId: 'finish', choiceIds: ['premium'] }]).price.totalPriceMinor).toBe(110_000);
+  });
 });

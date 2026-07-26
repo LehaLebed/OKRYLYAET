@@ -1,5 +1,13 @@
 # OKRYLYAET
 
+## Catalog Builder
+
+The protected Control Panel now contains the Catalog Builder at
+`/control/catalog`: Vehicles, Products, Configurations, Prices, Media and
+Publications. See [catalog management](docs/architecture/catalog-management.md)
+and the permanent [Decision Book](docs/decision-book.md) before changing
+catalog behaviour.
+
 OKRYLYAET is a manufacturer of durable fiberglass automotive body parts, based in Vladivostok. This repository will become the company platform: a public, SEO-first catalogue and a protected manufacturer workspace for catalog, stock, production, warehouse, customer, and content operations.
 
 This is **not** an online-shop template. The product model must represent what the company makes, where it is available, and how it is manufactured.
@@ -72,6 +80,10 @@ Authenticated staff open `/control/products` to select a canonical product and t
 ## Vehicles control module
 
 `/control/vehicles` is the operational view of the existing canonical vehicle taxonomy. It preserves `manufacturer → vehicle_model → vehicle_body` and enriches the body record with optional series, platform/chassis aliases, restyle phases, bidirectional compatibility, OEM references, media roles and SEO metadata. It does not create extra public URL levels.
+
+## Customer workspace and internal orders
+
+`/control/customers` is the commercial entry point for customer contacts, inquiries, future order/reservation links and operational history. It keeps inquiries separate from orders and uses existing production and inventory domains rather than duplicating them. Read [Customer Workspace architecture](docs/architecture/customer-workspace.md) and the [customer/order data model](docs/data-model/customers-and-orders.md) before extending this workflow.
 
 ## Read first
 
