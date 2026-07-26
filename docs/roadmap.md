@@ -68,3 +68,11 @@ barcode scanning, and time tracking remain deferred.
 ## Current public-catalog milestone
 
 The LC100 vehicle page now links to database-backed commercial product pages. Single left/right physical variants use the embedded generic configurator. The next customer-catalog increment is component-scoped pair configuration with a server-authoritative shared-execution calculation; it must precede public ordering.
+# Sprint 25 — Catalog Builder
+
+Catalog authoring has moved from development seed files into the Control Panel.
+The owner can create the canonical vehicle spine, create a draft product with a
+physical variant and fitment, register product media, revise warehouse price,
+assemble a first configuration scenario and publish only after server-side
+validation. The next catalog increment should add complete option/assignment
+editing and production S3 upload adapter support, not a second catalog model.
