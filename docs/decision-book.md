@@ -339,6 +339,36 @@ must never be represented as an unprepared universal part.
   configuration; `PARTIALLY_PREPARED` may be used when the approved workflow
   requires it.
 
+## Physical Inventory Passports
+
+### Decision
+
+Inventory tracks individual physical objects in addition to aggregate stock
+facts. Every received manufactured object gets a stable human-readable
+inventory number, an immutable manufactured-configuration snapshot, source
+Production Job, location, status and QR-safe passport route.
+
+### Reason
+
+Prepared fenders cannot be treated as anonymous quantities: their holes,
+inserts and execution determine whether another customer's request can use
+them.
+
+### Consequences
+
+- A Production Job creates no more than one physical item, transactionally,
+  after approved QC and a valid receipt stage.
+- Exact, adaptable and incompatible configuration matching is server
+  authoritative.
+- Reservations, moves, quarantine and write-off use commands and immutable
+  physical-item history, never direct balance edits.
+- A prepared configured object is never generic unprepared stock.
+
+### Future notes
+
+QR labels, photos, barcode scanning, shipment allocation and printing extend
+the passport without changing its identity.
+
 ## Product Workspace
 
 ### Decision

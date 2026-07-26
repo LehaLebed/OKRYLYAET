@@ -63,6 +63,14 @@ increment provides configurable stage definitions, immutable job/operation
 snapshots, event and QC history, PostgreSQL read models, a workshop dashboard,
 and a job workspace. Inventory receipt, shipping, payments, worker permissions,
 barcode scanning, and time tracking remain deferred.
+
+# Sprint 24 — Physical Inventory
+
+Physical inventory passports now link a real manufactured object to its frozen
+configuration, source job/group, QC, location, reservations and immutable
+movement history. Receipt from production is transactional and one job cannot
+be received twice. Automatic allocation, shipping, scanner hardware and
+accounting remain deferred.
 # Roadmap
 
 ## Current public-catalog milestone

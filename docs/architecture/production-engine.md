@@ -13,6 +13,11 @@ operation history, QC state, warehouse state, completion date, attachments, and
 future assignment. Product definitions, option wording, prices, and operation
 mappings can change later without changing that record.
 
+After approved QC, a job at Warehouse/Completed may be explicitly received.
+That transaction creates one linked physical-inventory passport and copies the
+frozen configuration. A job never becomes stock merely because a screen says it
+is ready.
+
 Production stages are data, not React branches. The initial canonical sequence
 is New → Scheduled → Forming → Demolding → Trimming → Preparation → Embedded
 Inserts → Quality Control → Packaging → Warehouse → Completed. Configuration
