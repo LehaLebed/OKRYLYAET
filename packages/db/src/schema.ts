@@ -448,6 +448,95 @@ export const inventoryReservation = pgTable('inventory_reservation', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [uniqueIndex('inventory_reservation_idempotency_uq').on(table.warehouseId, table.idempotencyKey)]);
 
+/**
+ * A named place inside a warehouse. It deliberately models only where an item
+ * can be found, not a warehouse-routing or optimisation system.
+ */
+export const warehouseStorageLocation = pgTable('warehouse_storage_location', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  warehouseId: uuid('warehouse_id').notNull().references(() => warehouse.id, { onDelete: 'restrict' }),
+  code: text('code').notNull(),
+  name: text('name').notNull(),
+  locationType: text('location_type').notNull().default('storage'),
+  active: boolean('active').notNull().default(true),
+  notes: text('notes'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  archivedAt: timestamp('archived_at', { withTimezone: true }),
+}, (table) => [uniqueIndex('warehouse_storage_location_code_uq').on(table.warehouseId, table.code)]);
+
+/**
+ * One tangible manufactured object. Aggregate balances remain useful for
+ * catalogue availability; this record is the traceability passport for an
+ * individual part and must never be collapsed into another physical item.
+ */
+export const physicalInventoryItem = pgTable('physical_inventory_item', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  inventoryNumber: text('inventory_number').notNull().default(sql`concat('OKR-', lpad(nextval('physical_inventory_number_seq')::text, 6, '0'))`),
+  productVariantId: uuid('product_variant_id').notNull().references(() => productVariant.id, { onDelete: 'restrict' }),
+  productionJobId: uuid('production_job_id').references(() => productionJob.id, { onDelete: 'restrict' }),
+  productionGroupId: uuid('production_group_id').references(() => productionGroup.id, { onDelete: 'restrict' }),
+  manufacturedConfigurationSnapshot: jsonb('manufactured_configuration_snapshot').notNull(),
+  preparationState: text('preparation_state').notNull().default('unprepared'),
+  qcStatus: text('qc_status').notNull().default('approved'),
+  inventoryStatus: text('inventory_status').notNull().default('available'),
+  warehouseId: uuid('warehouse_id').notNull().references(() => warehouse.id, { onDelete: 'restrict' }),
+  storageLocationId: uuid('storage_location_id').references(() => warehouseStorageLocation.id, { onDelete: 'restrict' }),
+  receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+  manufacturedAt: timestamp('manufactured_at', { withTimezone: true }),
+  weightGrams: integer('weight_grams'),
+  notes: text('notes'),
+  qrPayload: text('qr_payload'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  archivedAt: timestamp('archived_at', { withTimezone: true }),
+}, (table) => [
+  uniqueIndex('physical_inventory_item_number_uq').on(table.inventoryNumber),
+  uniqueIndex('physical_inventory_item_production_job_uq').on(table.productionJobId),
+  index('physical_inventory_item_lookup_idx').on(table.warehouseId, table.inventoryStatus, table.preparationState),
+  index('physical_inventory_item_variant_idx').on(table.productVariantId, table.inventoryStatus),
+]);
+
+/** Immutable physical-item journal. It complements (and does not replace) the existing aggregate inventory ledger. */
+export const physicalInventoryMovement = pgTable('physical_inventory_movement', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  physicalInventoryItemId: uuid('physical_inventory_item_id').notNull().references(() => physicalInventoryItem.id, { onDelete: 'restrict' }),
+  movementType: text('movement_type').notNull(),
+  fromWarehouseId: uuid('from_warehouse_id').references(() => warehouse.id, { onDelete: 'restrict' }),
+  toWarehouseId: uuid('to_warehouse_id').references(() => warehouse.id, { onDelete: 'restrict' }),
+  fromStorageLocationId: uuid('from_storage_location_id').references(() => warehouseStorageLocation.id, { onDelete: 'restrict' }),
+  toStorageLocationId: uuid('to_storage_location_id').references(() => warehouseStorageLocation.id, { onDelete: 'restrict' }),
+  actorSubject: text('actor_subject'),
+  reason: text('reason'),
+  payload: jsonb('payload').notNull().default({}),
+  occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [index('physical_inventory_movement_timeline_idx').on(table.physicalInventoryItemId, table.occurredAt.desc())]);
+
+/** A reservation is held against one real object, never only against an abstract count. */
+export const physicalInventoryReservation = pgTable('physical_inventory_reservation', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  physicalInventoryItemId: uuid('physical_inventory_item_id').notNull().references(() => physicalInventoryItem.id, { onDelete: 'restrict' }),
+  referenceType: text('reference_type').notNull(),
+  referenceId: uuid('reference_id'),
+  contextNote: text('context_note'),
+  status: text('status').notNull().default('active'),
+  reservedAt: timestamp('reserved_at', { withTimezone: true }).notNull().defaultNow(),
+  reservedBySubject: text('reserved_by_subject'),
+  expiresAt: timestamp('expires_at', { withTimezone: true }),
+  releasedAt: timestamp('released_at', { withTimezone: true }),
+  releasedBySubject: text('released_by_subject'),
+  releaseReason: text('release_reason'),
+}, (table) => [index('physical_inventory_reservation_item_idx').on(table.physicalInventoryItemId, table.status)]);
+
+/** Future item photos and evidence use canonical media assets rather than binaries in PostgreSQL. */
+export const physicalInventoryItemMedia = pgTable('physical_inventory_item_media', {
+  physicalInventoryItemId: uuid('physical_inventory_item_id').notNull().references(() => physicalInventoryItem.id, { onDelete: 'restrict' }),
+  mediaAssetId: uuid('media_asset_id').notNull().references(() => mediaAsset.id, { onDelete: 'restrict' }),
+  mediaRole: text('media_role').notNull().default('reference'),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [uniqueIndex('physical_inventory_item_media_uq').on(table.physicalInventoryItemId, table.mediaAssetId)]);
+
 export const bundleAssembly = pgTable('bundle_assembly', {
   id: uuid('id').primaryKey().defaultRandom(),
   warehouseId: uuid('warehouse_id').notNull().references(() => warehouse.id, { onDelete: 'restrict' }),

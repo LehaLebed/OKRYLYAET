@@ -69,4 +69,14 @@ describe('tracked SQL migrations', () => {
     expect(sql).toContain('production_group_id uuid REFERENCES production_group(id) ON DELETE RESTRICT');
     expect(sql).not.toMatch(/DROP TABLE|ALTER TABLE (product|product_variant|inventory_|warehouse)/i);
   });
+  it('adds physical-item passports without replacing the aggregate inventory ledger', () => {
+    const journal = readFileSync(resolve(migrationsDirectory, 'meta/_journal.json'), 'utf8');
+    const sql = migration('0011_physical_inventory.sql');
+    expect(journal).toContain('0011_physical_inventory');
+    expect(sql).toContain('CREATE TABLE physical_inventory_item');
+    expect(sql).toContain('CREATE TABLE physical_inventory_movement');
+    expect(sql).toContain('CREATE TABLE physical_inventory_reservation');
+    expect(sql).toContain('physical_inventory_item_production_job_uq');
+    expect(sql).not.toMatch(/DROP TABLE|ALTER TABLE inventory_(balance|movement|reservation)/i);
+  });
 });
