@@ -78,4 +78,17 @@ describe('tracked SQL migrations', () => {
     expect(sql).toContain('INSERT INTO "product_configuration_group_option"');
     expect(sql).not.toMatch(/DROP TABLE|ALTER TABLE "product_configuration_group" RENAME/i);
   });
+  it('adds the customer and internal-order foundation without replacing inventory or production', () => {
+    const journal = readFileSync(resolve(migrationsDirectory, 'meta/_journal.json'), 'utf8');
+    const sql = migration('0012_customer_workspace_and_orders_foundation.sql');
+    expect(journal).toContain('0012_customer_workspace_and_orders_foundation');
+    expect(sql).toContain('CREATE TABLE "customer"');
+    expect(sql).toContain('CREATE TABLE "customer_inquiry"');
+    expect(sql).toContain('CREATE TABLE "customer_order"');
+    expect(sql).toContain('CREATE TABLE "customer_order_item"');
+    expect(sql).toContain('CREATE TABLE "customer_timeline_event"');
+    expect(sql).toContain('REFERENCES "inventory_reservation"("id") ON DELETE RESTRICT');
+    expect(sql).toContain('REFERENCES "production_group"("id") ON DELETE RESTRICT');
+    expect(sql).not.toMatch(/DROP TABLE|ALTER TABLE "(inventory_|production_job|production_group)"/i);
+  });
 });

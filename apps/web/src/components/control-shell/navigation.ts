@@ -60,6 +60,15 @@ export const controlNavigation: Array<ControlNavigationLink | ControlNavigationG
       { href: '/control/warehouses', label: 'Склады и цены', glyph: '▤' },
     ],
   },
+  {
+    id: 'customers',
+    label: 'Клиенты и заказы',
+    glyph: '◉',
+    links: [
+      { href: '/control/customers', label: 'Клиенты', glyph: '◉' },
+      { href: '/control/orders', label: 'Заказы', glyph: '□' },
+    ],
+  },
   { href: '/control/sales-channels', label: 'Публикация', glyph: '↗' },
 ];
 
@@ -101,6 +110,10 @@ export function controlRouteMeta(pathname: string): { breadcrumbs: ControlBreadc
   if (pathname === '/control/operations') return { title: 'Операции', breadcrumbs: [{ label: 'Производство' }, { label: 'Операции' }] };
   if (pathname === '/control/inventory') return { title: 'Остатки', breadcrumbs: [{ label: 'Склад' }, { label: 'Остатки' }] };
   if (pathname === '/control/warehouses') return { title: 'Склады и цены', breadcrumbs: [{ label: 'Склад' }, { label: 'Склады и цены' }] };
+  if (pathname === '/control/customers/new') return { title: 'Новый клиент', breadcrumbs: [{ label: 'Клиенты', href: '/control/customers' }, { label: 'Новый клиент' }] };
+  if (pathname === '/control/customers') return { title: 'Клиенты', breadcrumbs: [{ label: 'Клиенты' }] };
+  if (/^\/control\/customers\/[^/]+$/.test(pathname)) return { title: 'Клиент', breadcrumbs: [{ label: 'Клиенты', href: '/control/customers' }, { label: 'Карточка клиента' }] };
+  if (pathname === '/control/orders') return { title: 'Заказы', breadcrumbs: [{ label: 'Клиенты', href: '/control/customers' }, { label: 'Заказы' }] };
   if (pathname === '/control/sales-channels') return { title: 'Публикация', breadcrumbs: [{ label: 'Публикация' }] };
 
   return { title: 'Панель управления', breadcrumbs: [{ label: 'Панель управления' }] };

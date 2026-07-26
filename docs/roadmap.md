@@ -1,5 +1,9 @@
 # Foundation and MVP Roadmap
 
+## Sprint 27 — Customer Workspace & Orders Foundation
+
+Introduces the canonical customer, inquiry and internal-order foundation with immutable customer timeline events and explicit links to existing inventory reservations and production groups. Payment collection, quotation conversion, shipment booking, automatic allocation and customer self-service remain intentionally deferred.
+
 ## Sprint 26 — Configuration Studio
 
 Configuration Studio completes Control-side authoring for reusable configuration groups, options, commercial-effect revisions, applicability rules, production-operation mappings and a live public-renderer preview. It is additive and leaves public product identities unchanged.

@@ -13,7 +13,8 @@
     "./configuration-builder-read-model": "./src/configuration-builder-read-model.ts",
     "./production-jobs": "./src/production-jobs.ts",
     "./catalog-management": "./src/catalog-management.ts",
-    "./configuration-studio": "./src/configuration-studio.ts"
+    "./configuration-studio": "./src/configuration-studio.ts",
+    "./customer-workspace": "./src/customer-workspace.ts"
     ,"./production-commands": "./src/production-commands.ts"
   },
   "scripts": {

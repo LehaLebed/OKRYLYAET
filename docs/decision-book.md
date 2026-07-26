@@ -418,6 +418,24 @@ catalog, configuration, publishing, and future knowledge content.
 - Toyota Land Cruiser 100, Toyota Land Cruiser 105, and Lexus LX470 remain
   distinct identities even when a product may fit more than one of them.
 
+## Customer Workspace and Internal Orders
+
+### Decision
+
+The customer is the entry point of the commercial workflow. A customer has durable contact and fulfillment preferences; an inquiry is a pre-order conversation; an internal order is a separate commercial record. Production and inventory stay independent modules linked to the order only through explicit reservations and production groups.
+
+### Reason
+
+Availability questions must not quietly become orders or production jobs. Staff need one calm workspace that explains customer context, the next action, and linked operational facts without duplicating their source of truth.
+
+### Consequences
+
+- Pickup requires only a phone number.
+- Regional transport-company fulfillment requires full recipient name, phone, city and transport company.
+- Compatible finished inventory is considered for reservation before production is suggested.
+- Production begins only when a payment condition is satisfied or an Owner makes an explicit manual decision.
+- Customer history is append-only; it records the business event rather than allowing silent timeline edits.
+
 ## Media and Publishing
 
 ### Decision

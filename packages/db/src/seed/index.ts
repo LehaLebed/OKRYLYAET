@@ -15,6 +15,7 @@ import { vehicleTaxonomySeed } from './vehicle-taxonomy';
 import { seedCatalogFoundation } from './catalog';
 import { seedVehicleDetails } from './vehicle-details';
 import { seedProductionJobs } from './production-jobs';
+import { seedCustomerWorkspace } from './customer-workspace';
 
 export { seedCatalogFoundation } from './catalog';
 
@@ -117,6 +118,7 @@ if (process.argv[1]?.includes('src/seed/index.ts')) {
     await seedVehicleDetails();
     await seedCatalogFoundation();
     await seedProductionJobs();
+    await seedCustomerWorkspace();
     console.log(`Seeded ${vehicleTaxonomySeed.length} vehicle model groups and the LC100 development catalog without duplicates.`);
   } finally {
     await closeDatabase();

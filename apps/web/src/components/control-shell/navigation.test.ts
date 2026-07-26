@@ -18,4 +18,9 @@ describe('control navigation', () => {
   it('keeps a production job nested under the production board', () => {
     expect(controlRouteMeta('/control/production/jobs/job-123').breadcrumbs.map((item) => item.label)).toEqual(['Производство', 'Задание']);
   });
+
+  it('keeps customer workspaces and orders reachable through the common shell', () => {
+    expect(controlRouteMeta('/control/customers/customer-123').breadcrumbs.map((item) => item.label)).toEqual(['Клиенты', 'Карточка клиента']);
+    expect(controlRouteMeta('/control/orders').breadcrumbs.map((item) => item.label)).toEqual(['Клиенты', 'Заказы']);
+  });
 });

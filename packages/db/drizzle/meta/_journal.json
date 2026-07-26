@@ -85,6 +85,13 @@
       "when": 1784925611000,
       "tag": "0011_configuration_studio",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1784925612000,
+      "tag": "0012_customer_workspace_and_orders_foundation",
+      "breakpoints": true
     }
   ]
 }
