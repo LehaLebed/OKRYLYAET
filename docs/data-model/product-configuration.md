@@ -2,6 +2,8 @@
 
 `product_variant` is only the physical base identity. `product_option` and `product_option_choice` define reusable preparation choices; `product_option_assignment` attaches them to a product and can override effects by choice. Rules are controlled relational conditions, not arbitrary executable JSON.
 
+Reusable library options have `draft`, `published` and `archived` statuses. A public read model exposes only active assignments included in a published scenario.
+
 ```mermaid
 erDiagram
   PRODUCT ||--o{ PRODUCT_VARIANT : has

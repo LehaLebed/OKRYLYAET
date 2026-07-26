@@ -5,7 +5,7 @@ import { publicationIssues, productBuilderInput, vehicleBuilderInput } from '@ok
 import { database } from './client';
 import {
   manufacturer, mediaAsset, product, productCategory, productConfigurationGroup,
-  productConfigurationScenario, productFitment, productMedia, productOption, productOptionAssignment, productOptionChoice,
+  productConfigurationScenario, productConfigurationGroupOption, productFitment, productMedia, productOption, productOptionAssignment, productOptionChoice,
   productVariant, productVariantMedia, sellableItem, stockItem, vehicleBody, vehicleModel, warehouse,
   warehousePrice,
 } from './schema';
@@ -73,7 +73,9 @@ export async function attachLibraryOptionToGroup(input: { productId: string; gro
   return db.transaction(async (tx) => {
     const [firstChoice] = await tx.select({ id: productOptionChoice.id }).from(productOptionChoice).where(and(eq(productOptionChoice.productOptionId, input.optionId), eq(productOptionChoice.active, true), isNull(productOptionChoice.archivedAt))).orderBy(asc(productOptionChoice.sortOrder)).limit(1);
     const [last] = await tx.select({ sortOrder: productOptionAssignment.sortOrder }).from(productOptionAssignment).where(eq(productOptionAssignment.productId, input.productId)).orderBy(desc(productOptionAssignment.sortOrder)).limit(1);
-    await tx.insert(productOptionAssignment).values({ productId: input.productId, productOptionId: input.optionId, productConfigurationGroupId: input.groupId, defaultChoiceId: firstChoice?.id, recommendedChoiceId: firstChoice?.id, sortOrder: (last?.sortOrder ?? -1) + 1 }).onConflictDoUpdate({ target: [productOptionAssignment.productId, productOptionAssignment.productOptionId], set: { productConfigurationGroupId: input.groupId, active: true, archivedAt: null, updatedAt: new Date() } });
+    const [assignment] = await tx.insert(productOptionAssignment).values({ productId: input.productId, productOptionId: input.optionId, productConfigurationGroupId: input.groupId, defaultChoiceId: firstChoice?.id, recommendedChoiceId: firstChoice?.id, sortOrder: (last?.sortOrder ?? -1) + 1 }).onConflictDoUpdate({ target: [productOptionAssignment.productId, productOptionAssignment.productOptionId], set: { productConfigurationGroupId: input.groupId, active: true, archivedAt: null, updatedAt: new Date() } }).returning({ id: productOptionAssignment.id });
+    const [lastMembership] = await tx.select({ sortOrder: productConfigurationGroupOption.sortOrder }).from(productConfigurationGroupOption).where(eq(productConfigurationGroupOption.productConfigurationGroupId, input.groupId)).orderBy(desc(productConfigurationGroupOption.sortOrder)).limit(1);
+    await tx.insert(productConfigurationGroupOption).values({ productConfigurationGroupId: input.groupId, productOptionAssignmentId: assignment.id, sortOrder: (lastMembership?.sortOrder ?? -1) + 1 }).onConflictDoUpdate({ target: [productConfigurationGroupOption.productConfigurationGroupId, productConfigurationGroupOption.productOptionAssignmentId], set: { active: true, archivedAt: null, updatedAt: new Date() } });
   });
 }
 
