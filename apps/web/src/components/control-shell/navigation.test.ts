@@ -1,0 +1,17 @@
+import { describe, expect, it } from 'vitest';
+
+import { controlRouteMeta, isControlLinkActive } from './navigation';
+
+describe('control navigation', () => {
+  it('keeps a product workspace nested under catalog and products', () => {
+    expect(controlRouteMeta('/control/products/product-123').breadcrumbs.map((item) => item.label)).toEqual(['Каталог', 'Товары', 'Товар']);
+  });
+
+  it('keeps configuration nested under its product workspace', () => {
+    expect(controlRouteMeta('/control/products/product-123/configuration').breadcrumbs.map((item) => item.label)).toEqual(['Каталог', 'Товары', 'Товар', 'Конфигурация']);
+  });
+
+  it('does not mark the dashboard active for every control route', () => {
+    expect(isControlLinkActive('/control/products', '/control')).toBe(false);
+  });
+});

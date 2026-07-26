@@ -1,0 +1,4 @@
+import { listProductionOperations } from '@okrylyaet/db/configuration-builder-read-model';
+import '../../../server/environment';
+import { Badge, Table } from '../../../components/ui';
+export default async function OperationsPage() { const operations = await listProductionOperations(); return <main className="hero"><p className="eyebrow">ПРОИЗВОДСТВО · FOUNDATION</p><h1>Операции</h1><p className="lead">Переиспользуемая библиотека операций. Настройка продукта лишь связывает выбранную подготовку с операцией.</p><Table><thead><tr><th>Операция</th><th>Стадия</th><th>Статус</th></tr></thead><tbody>{operations.map((operation) => <tr key={operation.code}><td>{operation.title}</td><td>{operation.stage}</td><td><Badge tone={operation.active ? 'success' : 'neutral'}>{operation.active ? 'Активна' : 'Неактивна'}</Badge></td></tr>)}</tbody></Table></main>; }

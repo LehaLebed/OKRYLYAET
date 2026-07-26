@@ -1,0 +1,2 @@
+import { EmptyState } from '../../../components/ui';
+export default function ConfigurationTemplatesPage() { return <main className="hero"><p className="eyebrow">БИБЛИОТЕКА КОНФИГУРАЦИЙ</p><h1>Шаблоны</h1><p className="lead">Шаблоны помогают начать новый сценарий, но не заменяют продуктовые правила и не создают SKU.</p><EmptyState title="Пока нет опубликованных шаблонов" description="Будущие шаблоны будут собираться из тех же групп, опций и операций." /></main>; }

@@ -1,0 +1,3 @@
+import { z } from 'zod';
+export const slug=z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/); export const bodyCode=z.string().min(1).max(32).regex(/^[A-Za-z0-9][A-Za-z0-9 -]*$/); export const years=z.object({from:z.number().int().min(1886).max(2200).optional(),to:z.number().int().min(1886).max(2200).optional()}).refine(x=>x.to===undefined||x.from===undefined||x.to>=x.from); export const vehicleRoute=z.object({manufacturer:slug,model:slug,body:slug});
+export const vehicleListQuery = z.object({ query: z.string().trim().max(120).optional(), sort: z.enum(['updated', 'name', 'years']).optional(), status: z.enum(['active', 'archived', 'all']).optional(), page: z.coerce.number().int().min(1).max(10_000).optional() });

@@ -1,0 +1,28 @@
+# Dependencies and package-manager caches
+node_modules/
+.pnpm-store/
+
+# Next.js and Turborepo build output
+.next/
+out/
+.turbo/
+
+# Test output and local caches
+coverage/
+playwright-report/
+test-results/
+.eslintcache
+
+# TypeScript and local operating-system files
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+
+# Logs and local runtime configuration
+*.log
+.env*
+!.env.example
+*.pem
+
+# Hosting tool state
+.vercel/

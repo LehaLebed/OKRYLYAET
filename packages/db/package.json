@@ -1,0 +1,33 @@
+{
+  "name": "@okrylyaet/db",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./vehicle-taxonomy": "./src/vehicle-taxonomy.ts",
+    "./vehicle-workspace": "./src/vehicle-workspace.ts",
+    "./catalog-read-model": "./src/catalog-read-model.ts",
+    "./public-product-read-model": "./src/public-product-read-model.ts",
+    "./product-workspace": "./src/product-workspace.ts",
+    "./product-configurator-read-model": "./src/product-configurator-read-model.ts",
+    "./product-option-read-model": "./src/product-option-read-model.ts",
+    "./configuration-builder-read-model": "./src/configuration-builder-read-model.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "migrate": "tsx src/migrate.ts",
+    "seed": "tsx src/seed/index.ts"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "drizzle-orm": "^0.39.3",
+    "pg": "^8.13.3"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.11",
+    "drizzle-kit": "^0.30.4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.8"
+  }
+}
