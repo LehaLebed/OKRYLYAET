@@ -8,6 +8,20 @@ Approved decisions are extended deliberately; they are never silently rewritten
 or contradicted. A later decision that changes an earlier one must name the
 superseded decision, explain why, and preserve its history.
 
+## Configuration authoring
+
+### Decision
+
+Configuration groups, reusable options, visibility, commercial effects and production-operation mappings are authored as product data in Control.
+
+### Reason
+
+The owner must be able to build a new configurable product without source-code or seed-file changes.
+
+### Consequences
+
+The public configurator is a generic renderer. Reusable options are not duplicated solely because they are used by several products. Product-specific wording and effects remain attached through assignments and revisions.
+
 ## Product Philosophy
 
 ### Decision

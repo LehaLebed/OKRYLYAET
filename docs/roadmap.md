@@ -1,5 +1,9 @@
 # Foundation and MVP Roadmap
 
+## Sprint 26 — Configuration Studio
+
+Configuration Studio completes Control-side authoring for reusable configuration groups, options, commercial-effect revisions, applicability rules, production-operation mappings and a live public-renderer preview. It is additive and leaves public product identities unchanged.
+
 ## Phase 0 — Architecture foundation (current)
 
 Deliver and approve the architecture documents, domain glossary, data ownership model, and core business rules. No runtime implementation belongs in this phase.

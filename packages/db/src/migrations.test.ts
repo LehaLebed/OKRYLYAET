@@ -69,4 +69,13 @@ describe('tracked SQL migrations', () => {
     expect(sql).toContain('production_group_id uuid REFERENCES production_group(id) ON DELETE RESTRICT');
     expect(sql).not.toMatch(/DROP TABLE|ALTER TABLE (product|product_variant|inventory_|warehouse)/i);
   });
+  it('adds Configuration Studio as additive group membership and price-effect history', () => {
+    const journal = readFileSync(resolve(migrationsDirectory, 'meta/_journal.json'), 'utf8');
+    const sql = migration('0011_configuration_studio.sql');
+    expect(journal).toContain('0011_configuration_studio');
+    expect(sql).toContain('CREATE TABLE "product_configuration_group_option"');
+    expect(sql).toContain('CREATE TABLE "product_option_price_effect_revision"');
+    expect(sql).toContain('INSERT INTO "product_configuration_group_option"');
+    expect(sql).not.toMatch(/DROP TABLE|ALTER TABLE "product_configuration_group" RENAME/i);
+  });
 });

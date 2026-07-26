@@ -12,7 +12,8 @@
     "./product-option-read-model": "./src/product-option-read-model.ts",
     "./configuration-builder-read-model": "./src/configuration-builder-read-model.ts",
     "./production-jobs": "./src/production-jobs.ts",
-    "./catalog-management": "./src/catalog-management.ts"
+    "./catalog-management": "./src/catalog-management.ts",
+    "./configuration-studio": "./src/configuration-studio.ts"
     ,"./production-commands": "./src/production-commands.ts"
   },
   "scripts": {

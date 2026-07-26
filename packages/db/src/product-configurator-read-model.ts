@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, isNull, lte, or } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNull, lte, or } from 'drizzle-orm';
 
 import { resolvePriceDisplay } from './catalog-read-model';
 import { database } from './client';
@@ -6,6 +6,7 @@ import { resolveProductOptionsForVariant } from './product-option-read-model';
 import {
   product,
   productConfigurationGroup,
+  productConfigurationGroupOption,
   productConfigurationScenario,
   productVariant,
   sellableItem,
@@ -45,6 +46,8 @@ export async function resolveProductConfiguratorForSku(sku: string, warehouseCod
   if (!optionData) return null;
 
   const groups = await db.select({ id: productConfigurationGroup.id, code: productConfigurationGroup.code, title: productConfigurationGroup.customerTitle, description: productConfigurationGroup.customerDescription, presentationType: productConfigurationGroup.presentationType, displayScope: productConfigurationGroup.displayScope, sortOrder: productConfigurationGroup.sortOrder }).from(productConfigurationGroup).innerJoin(productConfigurationScenario, eq(productConfigurationGroup.productConfigurationScenarioId, productConfigurationScenario.id)).where(and(eq(productConfigurationScenario.productId, variant.productId), eq(productConfigurationScenario.status, 'published'), isNull(productConfigurationScenario.archivedAt), eq(productConfigurationGroup.active, true), isNull(productConfigurationGroup.archivedAt))).orderBy(asc(productConfigurationGroup.sortOrder));
+  const groupOptionRows = groups.length ? await db.select({ groupId: productConfigurationGroupOption.productConfigurationGroupId, assignmentId: productConfigurationGroupOption.productOptionAssignmentId, sortOrder: productConfigurationGroupOption.sortOrder }).from(productConfigurationGroupOption).where(and(inArray(productConfigurationGroupOption.productConfigurationGroupId, groups.map((group) => group.id)), eq(productConfigurationGroupOption.active, true), isNull(productConfigurationGroupOption.archivedAt))).orderBy(asc(productConfigurationGroupOption.sortOrder)) : [];
+  const explicitGroupForAssignment = new Map(groupOptionRows.map((row) => [row.assignmentId, row.groupId]));
 
   const packages = profile
     ? await db.select({ grossWeightGrams: shippingPackage.grossWeightGrams }).from(shippingPackage).where(eq(shippingPackage.shippingProfileId, profile.id))
@@ -56,9 +59,9 @@ export async function resolveProductConfiguratorForSku(sku: string, warehouseCod
     basePriceMinor: price?.amountMinor ?? null,
     currency: price?.currency ?? 'RUB',
     estimatedGrossWeightGrams: packages.length > 0 ? packages.reduce((total, item) => total + item.grossWeightGrams, 0) : null,
-    options: optionData.assignments.map((assignment) => ({
+    options: optionData.assignments.filter((assignment) => explicitGroupForAssignment.has(assignment.assignmentId) || assignment.groupId !== null).map((assignment) => ({
       assignmentId: assignment.assignmentId,
-      groupId: assignment.groupId,
+      groupId: explicitGroupForAssignment.get(assignment.assignmentId) ?? assignment.groupId,
       code: assignment.code,
       publicName: assignment.customerActionLabel ?? assignment.publicName,
       selectedResultLabel: assignment.customerSelectedLabel ?? assignment.publicName,

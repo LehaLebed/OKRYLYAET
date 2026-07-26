@@ -640,6 +640,7 @@ export const productOption = pgTable('product_option', {
   customerReceivesText: text('customer_receives_text'),
   recommendedWhenText: text('recommended_when_text'),
   inputType: text('input_type').notNull(),
+  publicationStatus: text('publication_status').notNull().default('draft'),
   active: boolean('active').notNull().default(true),
   sortOrder: integer('sort_order').notNull().default(0),
   manufacturingInstructions: text('manufacturing_instructions'),
@@ -798,6 +799,45 @@ export const productConfigurationScenario = pgTable('product_configuration_scena
 export const productConfigurationGroup = pgTable('product_configuration_group', {
   id: uuid('id').primaryKey().defaultRandom(), productConfigurationScenarioId: uuid('product_configuration_scenario_id').notNull().references(() => productConfigurationScenario.id, { onDelete: 'restrict' }), code: text('code').notNull(), customerTitle: text('customer_title').notNull(), customerDescription: text('customer_description'), internalDescription: text('internal_description'), required: boolean('required').notNull().default(false), presentationType: text('presentation_type').notNull().default('radio_cards'), displayScope: text('display_scope').notNull().default('whole_item'), helpMediaAssetId: uuid('help_media_asset_id').references(() => mediaAsset.id, { onDelete: 'restrict' }), active: boolean('active').notNull().default(true), sortOrder: integer('sort_order').notNull().default(0), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(), updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(), archivedAt: timestamp('archived_at', { withTimezone: true }),
 }, (table) => [uniqueIndex('product_configuration_group_uq').on(table.productConfigurationScenarioId, table.code), uniqueIndex('product_configuration_group_sort_uq').on(table.productConfigurationScenarioId, table.sortOrder)]);
+/**
+ * Explicit scenario/group membership for a product option assignment. The legacy
+ * `product_configuration_group_id` remains supported while existing scenarios
+ * are progressively represented here.
+ */
+export const productConfigurationGroupOption = pgTable('product_configuration_group_option', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  productConfigurationGroupId: uuid('product_configuration_group_id').notNull().references(() => productConfigurationGroup.id, { onDelete: 'restrict' }),
+  productOptionAssignmentId: uuid('product_option_assignment_id').notNull().references(() => productOptionAssignment.id, { onDelete: 'restrict' }),
+  active: boolean('active').notNull().default(true),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  archivedAt: timestamp('archived_at', { withTimezone: true }),
+}, (table) => [
+  uniqueIndex('product_configuration_group_option_uq').on(table.productConfigurationGroupId, table.productOptionAssignmentId),
+  uniqueIndex('product_configuration_group_option_sort_uq').on(table.productConfigurationGroupId, table.sortOrder),
+  index('product_configuration_group_option_assignment_idx').on(table.productOptionAssignmentId),
+]);
+/** Append-only commercial-effect revisions; the active revision is used by read models. */
+export const productOptionPriceEffectRevision = pgTable('product_option_price_effect_revision', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  productOptionAssignmentId: uuid('product_option_assignment_id').notNull().references(() => productOptionAssignment.id, { onDelete: 'restrict' }),
+  productOptionChoiceId: uuid('product_option_choice_id').notNull().references(() => productOptionChoice.id, { onDelete: 'restrict' }),
+  effectType: text('effect_type').notNull().default('none'),
+  amountMinor: integer('amount_minor').notNull().default(0),
+  percentageBasisPoints: integer('percentage_basis_points'),
+  validFrom: timestamp('valid_from', { withTimezone: true }).notNull().defaultNow(),
+  validTo: timestamp('valid_to', { withTimezone: true }),
+  status: text('status').notNull().default('active'),
+  approvedBySubject: text('approved_by_subject'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  archivedAt: timestamp('archived_at', { withTimezone: true }),
+}, (table) => [
+  uniqueIndex('product_option_price_effect_revision_uq').on(table.productOptionAssignmentId, table.productOptionChoiceId, table.validFrom),
+  index('product_option_price_effect_active_idx').on(table.productOptionAssignmentId, table.productOptionChoiceId, table.status, table.validFrom),
+  check('product_option_price_effect_kind_check', sql`(${table.effectType} IN ('none', 'fixed_amount', 'percentage'))`),
+  check('product_option_price_effect_percentage_check', sql`(${table.effectType} <> 'percentage' OR ${table.percentageBasisPoints} IS NOT NULL)`),
+]);
 export const configurationTemplate = pgTable('configuration_template', { id: uuid('id').primaryKey().defaultRandom(), code: text('code').notNull(), name: text('name').notNull(), description: text('description'), active: boolean('active').notNull().default(true), sortOrder: integer('sort_order').notNull().default(0), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(), updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(), archivedAt: timestamp('archived_at', { withTimezone: true }) }, (table) => [uniqueIndex('configuration_template_code_uq').on(table.code)]);
 export const productionOperation = pgTable('production_operation', { id: uuid('id').primaryKey().defaultRandom(), code: text('code').notNull(), internalTitle: text('internal_title').notNull(), instruction: text('instruction'), productionStage: text('production_stage').notNull(), estimatedDurationMinutes: integer('estimated_duration_minutes').notNull().default(0), requiredPermissionCode: text('required_permission_code'), instructionMediaAssetId: uuid('instruction_media_asset_id').references(() => mediaAsset.id, { onDelete: 'restrict' }), resultQcGuidance: text('result_qc_guidance'), active: boolean('active').notNull().default(true), sortPriority: integer('sort_priority').notNull().default(0), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(), updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(), archivedAt: timestamp('archived_at', { withTimezone: true }) }, (table) => [uniqueIndex('production_operation_code_uq').on(table.code)]);
 export const productProductionOperation = pgTable('product_production_operation', { id: uuid('id').primaryKey().defaultRandom(), productId: uuid('product_id').notNull().references(() => product.id, { onDelete: 'restrict' }), productionOperationId: uuid('production_operation_id').notNull().references(() => productionOperation.id, { onDelete: 'restrict' }), appliesScope: text('applies_scope').notNull().default('whole_item'), sortOrder: integer('sort_order').notNull().default(0), active: boolean('active').notNull().default(true), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(), archivedAt: timestamp('archived_at', { withTimezone: true }) }, (table) => [uniqueIndex('product_production_operation_uq').on(table.productId, table.productionOperationId, table.appliesScope)]);
