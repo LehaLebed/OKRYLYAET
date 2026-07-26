@@ -57,4 +57,16 @@ describe('tracked SQL migrations', () => {
     expect(sql).not.toMatch(/ALTER TABLE (manufacturer|vehicle_model|vehicle_body) RENAME/i);
     expect(sql).not.toMatch(/DROP TABLE (manufacturer|vehicle_model|vehicle_body)/i);
   });
+  it('adds independent production jobs and groups without changing catalog or inventory tables', () => {
+    const journal = readFileSync(resolve(migrationsDirectory, 'meta/_journal.json'), 'utf8');
+    const sql = migration('0009_production_jobs.sql');
+    expect(journal).toContain('0009_production_jobs');
+    expect(sql).toContain('CREATE TABLE production_group');
+    expect(sql).toContain('CREATE TABLE production_job');
+    expect(sql).toContain('CREATE TABLE production_job_operation');
+    expect(sql).toContain('CREATE TABLE production_job_event');
+    expect(sql).toContain('CREATE TABLE production_job_quality_inspection');
+    expect(sql).toContain('production_group_id uuid REFERENCES production_group(id) ON DELETE RESTRICT');
+    expect(sql).not.toMatch(/DROP TABLE|ALTER TABLE (product|product_variant|inventory_|warehouse)/i);
+  });
 });

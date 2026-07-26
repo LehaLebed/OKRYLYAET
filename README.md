@@ -17,6 +17,13 @@ The initial system is one TypeScript application in a pnpm monorepo:
 
 The executable foundation now includes a minimal public page, protected development control route, local Docker Compose configuration, vehicle-taxonomy and canonical-catalog migrations, and sales-channel publishing foundations. Product editing, checkout, production workflows, carrier integration, and live marketplace publication remain intentionally unimplemented.
 
+## Business decisions
+
+All approved business and product rules are maintained in the permanent
+[Decision Book](docs/decision-book.md). Read it before implementing any
+functionality that can affect products, configuration, manufacturing, stock,
+vehicle fitment, customer behaviour, or public URLs.
+
 ## Local development on macOS
 
 Use Node.js 22 LTS. The repository pins the package manager with `packageManager` and `.nvmrc`; enable Corepack before installing dependencies.

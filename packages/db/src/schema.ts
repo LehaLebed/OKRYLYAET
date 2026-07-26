@@ -803,3 +803,93 @@ export const productionOperation = pgTable('production_operation', { id: uuid('i
 export const productProductionOperation = pgTable('product_production_operation', { id: uuid('id').primaryKey().defaultRandom(), productId: uuid('product_id').notNull().references(() => product.id, { onDelete: 'restrict' }), productionOperationId: uuid('production_operation_id').notNull().references(() => productionOperation.id, { onDelete: 'restrict' }), appliesScope: text('applies_scope').notNull().default('whole_item'), sortOrder: integer('sort_order').notNull().default(0), active: boolean('active').notNull().default(true), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(), archivedAt: timestamp('archived_at', { withTimezone: true }) }, (table) => [uniqueIndex('product_production_operation_uq').on(table.productId, table.productionOperationId, table.appliesScope)]);
 export const productOptionChoiceOperation = pgTable('product_option_choice_operation', { id: uuid('id').primaryKey().defaultRandom(), productOptionAssignmentId: uuid('product_option_assignment_id').notNull().references(() => productOptionAssignment.id, { onDelete: 'restrict' }), productOptionChoiceId: uuid('product_option_choice_id').notNull().references(() => productOptionChoice.id, { onDelete: 'restrict' }), productionOperationId: uuid('production_operation_id').notNull().references(() => productionOperation.id, { onDelete: 'restrict' }), appliesScope: text('applies_scope').notNull().default('selected_component'), sortOrder: integer('sort_order').notNull().default(0), dependsOnOperationId: uuid('depends_on_operation_id').references(() => productionOperation.id, { onDelete: 'restrict' }), irreversibleOnCompletion: boolean('irreversible_on_completion').notNull().default(false), active: boolean('active').notNull().default(true), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(), archivedAt: timestamp('archived_at', { withTimezone: true }) }, (table) => [uniqueIndex('product_option_choice_operation_uq').on(table.productOptionAssignmentId, table.productOptionChoiceId, table.productionOperationId, table.appliesScope)]);
 export const productionJobPreview = pgTable('production_job_preview', { id: uuid('id').primaryKey().defaultRandom(), productConfigurationId: uuid('product_configuration_id').references(() => productConfiguration.id, { onDelete: 'restrict' }), sellableItemId: uuid('sellable_item_id').notNull().references(() => sellableItem.id, { onDelete: 'restrict' }), status: text('status').notNull().default('preview'), operationSnapshot: jsonb('operation_snapshot').notNull(), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(), lockedAt: timestamp('locked_at', { withTimezone: true }) });
+
+/** Configurable workshop stages. UI reads these records and never hardcodes a pipeline. */
+export const productionStageDefinition = pgTable('production_stage_definition', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  code: text('code').notNull(),
+  title: text('title').notNull(),
+  sortOrder: integer('sort_order').notNull(),
+  active: boolean('active').notNull().default(true),
+  terminal: boolean('terminal').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  archivedAt: timestamp('archived_at', { withTimezone: true }),
+}, (table) => [uniqueIndex('production_stage_definition_code_uq').on(table.code), uniqueIndex('production_stage_definition_sort_uq').on(table.sortOrder)]);
+
+/** A commercial/manufacturing context which may link two independent physical jobs. */
+export const productionGroup = pgTable('production_group', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  code: text('code').notNull(),
+  title: text('title').notNull(),
+  groupType: text('group_type').notNull().default('commercial_pair'),
+  commercialContextSnapshot: jsonb('commercial_context_snapshot').notNull().default({}),
+  plannedCompletionAt: timestamp('planned_completion_at', { withTimezone: true }),
+  completedAt: timestamp('completed_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [uniqueIndex('production_group_code_uq').on(table.code)]);
+
+/** One physical manufactured product, independent even when it belongs to a pair group. */
+export const productionJob = pgTable('production_job', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  code: text('code').notNull(),
+  productionGroupId: uuid('production_group_id').references(() => productionGroup.id, { onDelete: 'restrict' }),
+  productVariantId: uuid('product_variant_id').notNull().references(() => productVariant.id, { onDelete: 'restrict' }),
+  vehicleBodyId: uuid('vehicle_body_id').references(() => vehicleBody.id, { onDelete: 'restrict' }),
+  currentStageDefinitionId: uuid('current_stage_definition_id').notNull().references(() => productionStageDefinition.id, { onDelete: 'restrict' }),
+  configurationSnapshot: jsonb('configuration_snapshot').notNull(),
+  priority: text('priority').notNull().default('normal'),
+  warehouseStatus: text('warehouse_status').notNull().default('not_received'),
+  assignedWorkerSubject: text('assigned_worker_subject'),
+  plannedCompletionAt: timestamp('planned_completion_at', { withTimezone: true }),
+  startedAt: timestamp('started_at', { withTimezone: true }),
+  completedAt: timestamp('completed_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex('production_job_code_uq').on(table.code),
+  index('production_job_stage_idx').on(table.currentStageDefinitionId, table.plannedCompletionAt),
+  index('production_job_group_idx').on(table.productionGroupId),
+]);
+
+/** Frozen operation instructions generated for one physical production job. */
+export const productionJobOperation = pgTable('production_job_operation', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  productionJobId: uuid('production_job_id').notNull().references(() => productionJob.id, { onDelete: 'restrict' }),
+  productionOperationId: uuid('production_operation_id').references(() => productionOperation.id, { onDelete: 'restrict' }),
+  sequence: integer('sequence').notNull(),
+  titleSnapshot: text('title_snapshot').notNull(),
+  instructionSnapshot: text('instruction_snapshot'),
+  stageCodeSnapshot: text('stage_code_snapshot').notNull(),
+  status: text('status').notNull().default('pending'),
+  irreversibleOnCompletion: boolean('irreversible_on_completion').notNull().default(false),
+  startedAt: timestamp('started_at', { withTimezone: true }),
+  completedAt: timestamp('completed_at', { withTimezone: true }),
+  workerSubject: text('worker_subject'),
+  note: text('note'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [uniqueIndex('production_job_operation_sequence_uq').on(table.productionJobId, table.sequence), index('production_job_operation_status_idx').on(table.productionJobId, table.status)]);
+
+/** Chronological job history. Events are append-only operational evidence. */
+export const productionJobEvent = pgTable('production_job_event', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  productionJobId: uuid('production_job_id').notNull().references(() => productionJob.id, { onDelete: 'restrict' }),
+  eventType: text('event_type').notNull(),
+  previousStageDefinitionId: uuid('previous_stage_definition_id').references(() => productionStageDefinition.id, { onDelete: 'restrict' }),
+  nextStageDefinitionId: uuid('next_stage_definition_id').references(() => productionStageDefinition.id, { onDelete: 'restrict' }),
+  actorSubject: text('actor_subject'),
+  payload: jsonb('payload').notNull().default({}),
+  occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [index('production_job_event_timeline_idx').on(table.productionJobId, table.occurredAt.desc())]);
+
+/** Simple visual-QC history; detailed rework and media workflows remain additive. */
+export const productionJobQualityInspection = pgTable('production_job_quality_inspection', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  productionJobId: uuid('production_job_id').notNull().references(() => productionJob.id, { onDelete: 'restrict' }),
+  result: text('result').notNull().default('pending'),
+  inspectorSubject: text('inspector_subject'),
+  inspectedAt: timestamp('inspected_at', { withTimezone: true }),
+  comment: text('comment'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [index('production_job_quality_inspection_idx').on(table.productionJobId, table.createdAt.desc())]);

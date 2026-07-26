@@ -14,4 +14,8 @@ describe('control navigation', () => {
   it('does not mark the dashboard active for every control route', () => {
     expect(isControlLinkActive('/control/products', '/control')).toBe(false);
   });
+
+  it('keeps a production job nested under the production board', () => {
+    expect(controlRouteMeta('/control/production/jobs/job-123').breadcrumbs.map((item) => item.label)).toEqual(['Производство', 'Задание']);
+  });
 });

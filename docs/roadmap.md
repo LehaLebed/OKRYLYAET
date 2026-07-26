@@ -54,6 +54,15 @@ Implemented additive scenario/group, reusable-operation and mapping foundations.
 # Sprint 18 — Product Workspace
 
 The control panel now has a product-level workspace consolidating content, media roles, configuration summary, warehouse prices, production preparation and publishing placeholders. Object-storage upload, drag-and-drop media ordering, price audit history and channel publication commands remain future controlled workflows.
+
+# Sprint 21 — Production Jobs
+
+The MES foundation uses `Production Group → independent Production Jobs`: a
+commercial pair is one group with separate left/right physical jobs. The first
+increment provides configurable stage definitions, immutable job/operation
+snapshots, event and QC history, PostgreSQL read models, a workshop dashboard,
+and a job workspace. Inventory receipt, shipping, payments, worker permissions,
+barcode scanning, and time tracking remain deferred.
 # Roadmap
 
 ## Current public-catalog milestone
