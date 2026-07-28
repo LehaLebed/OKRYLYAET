@@ -65,6 +65,16 @@ and a job workspace. Inventory receipt, shipping, payments, worker permissions,
 barcode scanning, and time tracking remain deferred.
 # Roadmap
 
+## Sprint 29 — Catalog Intelligence
+
+The protected catalogue now provides an instant operational projection over
+canonical product, SKU, vehicle fitment, alias/OEM, pricing, configuration and
+aggregate-inventory facts. It includes dependent vehicle filters, publication and
+availability filters, controlled development fixtures (50 products across 10
+vehicle bodies), and direct links to the existing workspaces. Physical inventory
+numbers and customer search remain deferred until their owning domains are
+available in `develop`.
+
 ## Current public-catalog milestone
 
 The LC100 vehicle page now links to database-backed commercial product pages. Single left/right physical variants use the embedded generic configurator. The next customer-catalog increment is component-scoped pair configuration with a server-authoritative shared-execution calculation; it must precede public ordering.
