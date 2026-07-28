@@ -1,0 +1,94 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
+
+const focusableSelector = [
+  'button:not([disabled])',
+  '[href]',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(', ');
+
+export function Dialog({
+  children,
+  className,
+  describedBy,
+  labelledBy,
+  onDismiss,
+}: {
+  children: ReactNode;
+  className?: string;
+  describedBy?: string;
+  labelledBy: string;
+  onDismiss: () => void;
+}) {
+  const dialogRef = useRef<HTMLElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    restoreFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = dialogRef.current;
+    const initialFocus =
+      dialog?.querySelector<HTMLElement>('[data-dialog-initial-focus]') ??
+      dialog?.querySelector<HTMLElement>(focusableSelector) ??
+      dialog;
+    initialFocus?.focus();
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onDismiss();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialog) return;
+
+      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector));
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      restoreFocusRef.current?.focus();
+    };
+  }, [onDismiss]);
+
+  return (
+    <div
+      aria-describedby={describedBy}
+      aria-labelledby={labelledBy}
+      aria-modal="true"
+      className="ui-dialog-backdrop"
+      onMouseDown={(event) => {
+        if (event.currentTarget === event.target) onDismiss();
+      }}
+      role="dialog"
+    >
+      <section
+        className={`ui-dialog${className ? ` ${className}` : ''}`}
+        ref={dialogRef}
+        tabIndex={-1}
+      >
+        {children}
+      </section>
+    </div>
+  );
+}
