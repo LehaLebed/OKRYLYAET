@@ -6,10 +6,18 @@ export default async function ToolingPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const filters = toolListQuerySchema.parse(await searchParams);
-  const [records, products] = await Promise.all([
+  const [records, products, summary] = await Promise.all([
     toolingRegistry.list(filters),
     toolingRegistry.listProducts(),
+    toolingRegistry.summary(),
   ]);
 
-  return <ToolRegistry filters={filters} products={products} records={records} />;
+  return (
+    <ToolRegistry
+      filters={filters}
+      products={products}
+      records={records}
+      summary={summary}
+    />
+  );
 }

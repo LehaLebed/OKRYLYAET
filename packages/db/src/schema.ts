@@ -611,7 +611,7 @@ export const shippingPackage = pgTable('shipping_package', {
   notesForWarehouse: text('notes_for_warehouse'),
 }, (table) => [uniqueIndex('shipping_package_place_uq').on(table.shippingProfileId, table.placeNumber)]);
 
-/** Tooling master data only. Work orders, service and repair events are separate future aggregates. */
+/** Tooling master data. Production and R&D remain separate aggregates. */
 export const tool = pgTable('mold', {
   id: uuid('id').primaryKey().defaultRandom(),
   internalNumber: text('internal_number').notNull(),
@@ -648,6 +648,31 @@ export const tool = pgTable('mold', {
 
 /** Backward-compatible schema name for existing catalog relations. */
 export const mold = tool;
+
+/** Immutable Tooling history; it does not create production, stock or R&D work. */
+export const toolLifecycleEvent = pgTable('mold_lifecycle_event', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  toolId: uuid('mold_id').notNull().references(() => tool.id, { onDelete: 'restrict' }),
+  eventType: text('event_type').notNull(),
+  occurredOn: date('occurred_on').notNull(),
+  performedBy: text('performed_by'),
+  comment: text('comment'),
+  shotCountAtEvent: integer('shot_count_at_event').notNull(),
+  shotDelta: integer('shot_delta'),
+  recordedBySubject: text('recorded_by_subject').notNull(),
+  idempotencyKey: uuid('idempotency_key').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex('mold_lifecycle_event_idempotency_uq').on(table.toolId, table.idempotencyKey),
+  index('mold_lifecycle_event_timeline_idx').on(table.toolId, table.occurredOn.desc(), table.createdAt.desc()),
+  check('mold_lifecycle_event_type_check', sql`${table.eventType} IN ('scheduled_maintenance','repair','polishing','cleaning','diagnostics','shot_increment')`),
+  check('mold_lifecycle_event_shot_count_nonnegative', sql`${table.shotCountAtEvent} >= 0`),
+  check('mold_lifecycle_event_shape_check', sql`(
+    (${table.eventType} = 'shot_increment' AND ${table.shotDelta} > 0)
+    OR
+    (${table.eventType} <> 'shot_increment' AND ${table.shotDelta} IS NULL AND length(btrim(${table.performedBy})) > 0)
+  )`),
+]);
 
 export const productVariantMold = pgTable('product_variant_mold', {
   productVariantId: uuid('product_variant_id').notNull().references(() => productVariant.id, { onDelete: 'restrict' }),

@@ -60,9 +60,9 @@ Content Editor can prepare text/media/SEO. Owner approves the product architectu
 
 ## Data-model implication
 
-The existing `mold` registry preserves physical mold master data. A future
-`mold_lifecycle_event` aggregate may preserve maintenance/repair history, but
-neither can truthfully store OEM search/purchase, original-part
+The existing `mold` registry and `mold_lifecycle_event` history preserve
+physical mold master data, service and counter facts. Neither can truthfully
+store OEM search/purchase, original-part
 storage/preparation, owner launch approval, project participants, time, costs,
 polishing, or project media. A future extension must introduce a dedicated
 original-part and mold-project aggregate with concrete MediaAsset bridges; do

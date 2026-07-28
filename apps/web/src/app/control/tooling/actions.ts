@@ -4,7 +4,13 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
-import { toolInputFromFormData, toolingRegistry } from '../../../modules/tooling';
+import { auth } from '../../../auth';
+import {
+  toolInputFromFormData,
+  toolingRegistry,
+  toolMaintenanceInputFromFormData,
+  toolShotIncrementInputFromFormData,
+} from '../../../modules/tooling';
 
 const toolIdSchema = z.string().uuid();
 
@@ -15,6 +21,20 @@ function isUniqueViolation(error: unknown) {
     'code' in error &&
     error.code === '23505'
   );
+}
+
+async function authenticatedSubject() {
+  const session = await auth();
+  return session?.user?.email ?? session?.user?.name ?? null;
+}
+
+function todayInVladivostok() {
+  return new Intl.DateTimeFormat('en-CA', {
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: 'Asia/Vladivostok',
+    year: 'numeric',
+  }).format(new Date());
 }
 
 export async function createToolAction(formData: FormData) {
@@ -83,4 +103,83 @@ export async function restoreToolAction(toolId: string, _formData: FormData) {
   revalidatePath('/control/tooling');
   revalidatePath(`/control/tooling/${id}`);
   redirect(`/control/tooling/${id}`);
+}
+
+export async function addToolMaintenanceAction(toolId: string, formData: FormData) {
+  const id = toolIdSchema.safeParse(toolId);
+  const subject = await authenticatedSubject();
+  if (!id.success || !subject) {
+    return { fieldErrors: {}, formError: 'Не удалось определить матрицу или пользователя.' };
+  }
+
+  const parsed = toolMaintenanceInputFromFormData(formData, subject);
+  if (!('data' in parsed)) return parsed;
+
+  let event;
+  try {
+    event = await toolingRegistry.addMaintenance(id.data, parsed.data);
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === 'Maintenance shot count cannot exceed current counter.'
+    ) {
+      return {
+        fieldErrors: {
+          shotCountAtEvent: ['Значение не может превышать текущий счётчик.'],
+        },
+        formError: 'Проверьте количество съёмов на дату обслуживания.',
+      };
+    }
+    throw error;
+  }
+  if (!event) {
+    return {
+      fieldErrors: {},
+      formError: 'Архивную или отсутствующую матрицу нельзя изменить.',
+    };
+  }
+
+  revalidatePath('/control/tooling');
+  revalidatePath(`/control/tooling/${id.data}`);
+  redirect(`/control/tooling/${id.data}`);
+}
+
+export async function incrementToolShotsAction(toolId: string, formData: FormData) {
+  const id = toolIdSchema.safeParse(toolId);
+  const subject = await authenticatedSubject();
+  if (!id.success || !subject) {
+    return { fieldErrors: {}, formError: 'Не удалось определить матрицу или пользователя.' };
+  }
+
+  const parsed = toolShotIncrementInputFromFormData(
+    formData,
+    todayInVladivostok(),
+    subject,
+  );
+  if (!('data' in parsed)) return parsed;
+
+  try {
+    const event = await toolingRegistry.incrementShots(id.data, parsed.data);
+    if (!event) {
+      return {
+        fieldErrors: {},
+        formError: 'Архивную или отсутствующую матрицу нельзя изменить.',
+      };
+    }
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === 'Shot counter exceeds the supported integer range.'
+    ) {
+      return {
+        fieldErrors: { quantity: ['Счётчик слишком велик для сохранения.'] },
+        formError: 'Проверьте количество съёмов.',
+      };
+    }
+    throw error;
+  }
+
+  revalidatePath('/control/tooling');
+  revalidatePath(`/control/tooling/${id.data}`);
+  redirect(`/control/tooling/${id.data}`);
 }

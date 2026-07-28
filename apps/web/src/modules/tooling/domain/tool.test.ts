@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { calculateToolResource, nextServiceLabel } from './tool';
+import {
+  calculateToolHealth,
+  calculateToolResource,
+  nextServiceLabel,
+  toolUseAvailability,
+} from './tool';
 
 describe('tool resource', () => {
   it('is healthy while at least twenty percent remains', () => {
@@ -31,5 +36,45 @@ describe('tool resource', () => {
     expect(nextServiceLabel(620, 1_000)).toBe('через 380');
     expect(nextServiceLabel(1_020, 1_000)).toBe('Просрочено на 20');
     expect(nextServiceLabel(0, null)).toBe('Не задано');
+  });
+
+  it.each([
+    {
+      currentShots: 100,
+      expected: 'normal',
+      maxShots: 1_000,
+      nextServiceAtShots: 500,
+      serviceInterval: 500,
+    },
+    {
+      currentShots: 400,
+      expected: 'service_soon',
+      maxShots: 1_000,
+      nextServiceAtShots: 500,
+      serviceInterval: 500,
+    },
+    {
+      currentShots: 500,
+      expected: 'service_due',
+      maxShots: 1_000,
+      nextServiceAtShots: 500,
+      serviceInterval: 500,
+    },
+    {
+      currentShots: 1_000,
+      expected: 'resource_exhausted',
+      maxShots: 1_000,
+      nextServiceAtShots: 1_500,
+      serviceInterval: 500,
+    },
+  ])('derives $expected lifecycle health', ({ expected, ...input }) => {
+    expect(calculateToolHealth(input)).toBe(expected);
+  });
+
+  it('marks due service and repair as unavailable without production integration', () => {
+    expect(toolUseAvailability({ health: 'service_due', status: 'production' }).available).toBe(false);
+    expect(toolUseAvailability({ health: 'normal', status: 'repair' }).available).toBe(false);
+    expect(toolUseAvailability({ health: 'normal', status: 'archived' }).available).toBe(false);
+    expect(toolUseAvailability({ health: 'normal', status: 'production' }).available).toBe(true);
   });
 });

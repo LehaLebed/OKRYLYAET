@@ -148,7 +148,9 @@ export function ToolForm({ action, products, readonly = false, record }: ToolFor
             />
           </FormField>
           <FormField
-            description="Текущее накопленное значение."
+            description={record
+              ? 'Увеличивайте счётчик через «+ Съёмы», чтобы каждое изменение осталось в истории.'
+              : 'Начальное накопленное значение при постановке матрицы на учёт.'}
             id="tool-currentShots"
             label="Текущие съёмы"
             name="currentShots"
@@ -158,6 +160,7 @@ export function ToolForm({ action, products, readonly = false, record }: ToolFor
               defaultValue={record?.currentShots ?? 0}
               min={0}
               name="currentShots"
+              readOnly={Boolean(record)}
               required
               step={1}
             />

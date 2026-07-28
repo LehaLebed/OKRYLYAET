@@ -6,18 +6,22 @@ import {
   Card,
   EmptyState,
   ProductMediaFrame,
-  Timeline,
 } from '../../../components/ui';
 import {
   type ToolProduct,
   type ToolRecord,
 } from '../application/tooling';
 import {
+  calculateToolHealth,
   calculateToolResource,
-  nextServiceLabel,
+  toolHealthLabels,
+  toolHealthTone,
+  toolLifecycleEventLabels,
   toolStatusLabels,
   toolStatusTone,
+  toolUseAvailability,
 } from '../domain/tool';
+import { MaintenanceEventForm, ShotIncrementForm } from './maintenance-forms';
 import { ToolResourceMeter } from './resource-meter';
 import { ToolForm } from './tool-form';
 
@@ -25,22 +29,42 @@ const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
   dateStyle: 'medium',
   timeStyle: 'short',
 });
+const eventDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  dateStyle: 'medium',
+  timeZone: 'UTC',
+});
 
 export function ToolWorkspace({
   archiveAction,
+  maintenanceAction,
+  maintenanceIdempotencyKey,
   products,
   record,
   restoreAction,
+  shotAction,
+  shotIdempotencyKey,
+  today,
   updateAction,
 }: {
   archiveAction: (formData: FormData) => Promise<void>;
+  maintenanceAction: (formData: FormData) => Promise<unknown>;
+  maintenanceIdempotencyKey: string;
   products: ToolProduct[];
   record: ToolRecord;
   restoreAction: (formData: FormData) => Promise<void>;
+  shotAction: (formData: FormData) => Promise<unknown>;
+  shotIdempotencyKey: string;
+  today: string;
   updateAction: (formData: FormData) => Promise<unknown>;
 }) {
   const resource = calculateToolResource(record.currentShots, record.maxShots);
+  const health = calculateToolHealth(record);
+  const availability = toolUseAvailability({ health, status: record.status });
   const archived = record.status === 'archived';
+  const serviceRemaining =
+    record.nextServiceAtShots === null
+      ? null
+      : Math.max(0, record.nextServiceAtShots - record.currentShots);
 
   return (
     <main className="tooling-workspace">
@@ -50,6 +74,10 @@ export function ToolWorkspace({
           <h1>{record.name}</h1>
           <div className="tooling-workspace__meta">
             <Badge tone={toolStatusTone(record.status)}>{toolStatusLabels[record.status]}</Badge>
+            <Badge tone={toolHealthTone(health)}>{toolHealthLabels[health]}</Badge>
+            <Badge tone={availability.available ? 'success' : 'danger'}>
+              {availability.available ? 'Использование доступно' : 'Использование недоступно'}
+            </Badge>
             <span>{record.productName}</span>
             <span>Обновлено {dateFormatter.format(record.updatedAt)}</span>
           </div>
@@ -70,26 +98,62 @@ export function ToolWorkspace({
           Осталось менее 20% ресурса — проверьте состояние матрицы и план дальнейшего использования.
         </Alert>
       ) : null}
-      {resource.tone === 'critical' ? (
+      {health === 'service_soon' ? (
+        <Alert tone="warning">
+          Скоро плановое ТО: осталось {serviceRemaining?.toLocaleString('ru-RU')} съёмов.
+        </Alert>
+      ) : null}
+      {health === 'service_due' ? (
+        <Alert tone="danger">
+          Достигнут порог планового ТО. Использование отображается как недоступное до фиксации планового обслуживания.
+        </Alert>
+      ) : null}
+      {health === 'resource_exhausted' ? (
         <Alert tone="danger">
           Ресурс матрицы исчерпан или превышен. Статус и дальнейшее использование требуют решения.
         </Alert>
       ) : null}
+      {!availability.available && record.status === 'repair' ? (
+        <Alert tone="danger">{availability.reason}</Alert>
+      ) : null}
 
       <section aria-labelledby="tool-resource-title" className="tooling-workspace__resource ui-card">
         <div>
-          <p className="eyebrow">РЕСУРС</p>
+          <p className="eyebrow">РЕСУРС И ТО</p>
           <h2 id="tool-resource-title">Использование матрицы</h2>
           <p>
-            Следующее ТО: {nextServiceLabel(record.currentShots, record.nextServiceAtShots)}.
-            Счётчики являются паспортными данными реестра, а не журналом производства.
+            Съёмы — накопленный счётчик использования. Каждое увеличение сохраняется
+            в истории Tooling и не создаёт производственную операцию.
           </p>
+          <dl className="tooling-service-facts">
+            <div>
+              <dt>Осталось до ТО</dt>
+              <dd>{serviceRemaining === null ? 'Не настроено' : serviceRemaining.toLocaleString('ru-RU')}</dd>
+            </div>
+            <div>
+              <dt>Следующее ТО</dt>
+              <dd>
+                {record.nextServiceAtShots === null
+                  ? 'Не настроено'
+                  : `${record.nextServiceAtShots.toLocaleString('ru-RU')} съёмов`}
+              </dd>
+            </div>
+            <div>
+              <dt>Состояние</dt>
+              <dd>{toolHealthLabels[health]}</dd>
+            </div>
+          </dl>
         </div>
-        <ToolResourceMeter
-          currentShots={record.currentShots}
-          maxShots={record.maxShots}
-          showNumbers
-        />
+        <div className="tooling-workspace__resource-actions">
+          <ToolResourceMeter
+            currentShots={record.currentShots}
+            maxShots={record.maxShots}
+            showNumbers
+          />
+          {!archived ? (
+            <ShotIncrementForm action={shotAction} idempotencyKey={shotIdempotencyKey} />
+          ) : null}
+        </div>
       </section>
 
       <ToolForm
@@ -99,17 +163,65 @@ export function ToolWorkspace({
         record={record}
       />
 
+      {!archived ? (
+        <MaintenanceEventForm
+          action={maintenanceAction}
+          currentShots={record.currentShots}
+          idempotencyKey={maintenanceIdempotencyKey}
+          today={today}
+        />
+      ) : null}
+
+      <Card className="tooling-history">
+        <p className="eyebrow">ИСТОРИЯ</p>
+        <h2>Жизненный цикл</h2>
+        <p className="tooling-muted">
+          Обслуживание и изменения счётчика расположены по дате события. Записи не редактируются и не удаляются.
+        </p>
+        <ol className="tooling-event-timeline">
+          {record.events.map((event) => (
+            <li key={event.id}>
+              <span aria-hidden="true" className="tooling-event-timeline__marker" />
+              <article>
+                <header>
+                  <div>
+                    <time dateTime={event.occurredOn}>
+                      {eventDateFormatter.format(new Date(`${event.occurredOn}T00:00:00Z`))}
+                    </time>
+                    <h3>{toolLifecycleEventLabels[event.eventType]}</h3>
+                  </div>
+                  <Badge tone={event.eventType === 'shot_increment' ? 'info' : 'neutral'}>
+                    {event.eventType === 'shot_increment'
+                      ? `+${event.shotDelta?.toLocaleString('ru-RU')}`
+                      : `${event.shotCountAtEvent.toLocaleString('ru-RU')} съёмов`}
+                  </Badge>
+                </header>
+                {event.performedBy ? <p><strong>Исполнитель:</strong> {event.performedBy}</p> : null}
+                {event.comment ? <p>{event.comment}</p> : null}
+                <small>
+                  Счётчик после события: {event.shotCountAtEvent.toLocaleString('ru-RU')} ·
+                  записал {event.recordedBySubject}
+                </small>
+              </article>
+            </li>
+          ))}
+          <li>
+            <span aria-hidden="true" className="tooling-event-timeline__marker" />
+            <article>
+              <header>
+                <div>
+                  <time dateTime={record.createdAt.toISOString()}>
+                    {dateFormatter.format(record.createdAt)}
+                  </time>
+                  <h3>Матрица добавлена в реестр</h3>
+                </div>
+              </header>
+            </article>
+          </li>
+        </ol>
+      </Card>
+
       <section className="tooling-workspace__support">
-        <Card>
-          <p className="eyebrow">ИСТОРИЯ</p>
-          <h2>Жизненный цикл</h2>
-          <Timeline
-            items={[
-              `Запись создана ${dateFormatter.format(record.createdAt)}`,
-              'События обслуживания, ремонта и замены будут добавлены отдельными этапами.',
-            ]}
-          />
-        </Card>
         <Card>
           <p className="eyebrow">ДОКУМЕНТЫ</p>
           <EmptyState

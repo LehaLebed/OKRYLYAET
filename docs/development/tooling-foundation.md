@@ -6,8 +6,9 @@ The authenticated Tooling workspace lives at:
 - `/control/tooling/new` — create a registry record;
 - `/control/tooling/{toolId}` — inspect, edit, archive or restore a record.
 
-This phase implements master data and the physical mold lifecycle only. It does
-not implement production orders, shot events, maintenance work, repairs, R&D,
+The foundation implements master data and the physical mold lifecycle. The
+follow-up [maintenance lifecycle](tooling-maintenance.md) adds immutable shot
+and service history without production orders, maintenance work orders, R&D,
 analytics or mold-development projects.
 
 ## Ownership and persistence
@@ -49,7 +50,7 @@ The registry displays `currentShots / maxShots` and remaining resource percent.
 The meter is green while at least 20% remains, yellow below 20%, and red when
 the resource is exhausted or exceeded. These values are stored counters, not a
 shot ledger. `serviceInterval` and `nextServiceAtShots` are scheduling hints
-only and do not create maintenance events.
+and are interpreted by the Tooling maintenance lifecycle.
 
 ## Forms and errors
 
@@ -69,9 +70,9 @@ The development seed contains exactly three LC100 mold records. They exercise a
 healthy, warning and critical resource state. Do not add bulk demo records to
 this seed.
 
-## Future extension points
+## Extension boundary
 
-The history panel is deliberately a placeholder. Later approved sprints may add
-separate aggregates for maintenance, repair, replacement and R&D history. Those
-events must reference the Tooling record through its public contract; they must
-not be encoded in `notes` or inferred from timestamps.
+The Tooling maintenance sprint implements service and shot history only.
+Production work, inventory, automatic write-off and R&D remain separate future
+aggregates and must use the Tooling public contract rather than encode events in
+`notes`.

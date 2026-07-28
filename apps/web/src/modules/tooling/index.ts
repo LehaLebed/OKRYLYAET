@@ -1,22 +1,38 @@
 export {
   toolInputFromFormData,
   toolListQuerySchema,
+  toolMaintenanceInputFromFormData,
+  toolShotIncrementInputFromFormData,
 } from './application/tool-input';
 export {
   toolingRegistry,
+  type ToolAttentionFilter,
+  type ToolDashboardSummary,
   type ToolListInput,
   type ToolListRecord,
+  type ToolMaintenanceInput,
   type ToolProduct,
   type ToolRecord,
+  type ToolShotIncrementInput,
   type ToolWriteInput,
 } from './application/tooling';
 export {
+  calculateToolHealth,
   calculateToolResource,
+  isToolServiceDue,
   nextServiceLabel,
+  toolHealthLabels,
+  toolHealthTone,
+  toolLifecycleEventLabels,
+  toolMaintenanceTypeValues,
   toolStatusLabels,
   toolStatusTone,
   toolStatusValues,
+  toolUseAvailability,
   type ActiveToolStatus,
+  type ToolHealthState,
+  type ToolLifecycleEventType,
+  type ToolMaintenanceType,
   type ToolResourceTone,
   type ToolStatus,
 } from './domain/tool';

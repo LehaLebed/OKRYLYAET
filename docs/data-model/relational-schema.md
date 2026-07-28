@@ -259,12 +259,11 @@ The original draft terms `vehicle_generation` and `vehicle_configuration` below 
 
 ### `mold_lifecycle_event`
 
-- **Implementation status:** future extension; intentionally absent from the Tooling foundation.
-- **Purpose:** immutable maintenance, repair, inspection, or lifecycle history once its sprint is approved.
-- **Columns:** `id uuid NN`; `mold_id uuid NN`; `event_type text NN`; `occurred_at timestamptz NN`; `recorded_at timestamptz NN`; `recorded_by_subject text NN`; `idempotency_key uuid NN`; `notes text N`; `status_after text N`.
+- **Purpose:** immutable Tooling maintenance and shot-counter history.
+- **Columns:** `id uuid NN`; `mold_id uuid NN`; `event_type text NN`; `occurred_on date NN`; `performed_by text N`; `comment text N`; `shot_count_at_event integer NN`; `shot_delta integer N`; `recorded_by_subject text NN`; `idempotency_key uuid NN`; `created_at timestamptz NN`.
 - **PK/FKs:** PK `id`; FK `mold_id → mold` restrict.
-- **Constraints/indexes:** unique `(mold_id, idempotency_key)`; event/status checks; index `(mold_id, occurred_at DESC)`.
-- **Deletion/audit:** E; never update/delete.
+- **Constraints/indexes:** unique `(mold_id, idempotency_key)`; controlled event types; nonnegative count; positive delta only for `shot_increment`; performer required for maintenance; index `(mold_id, occurred_on DESC, created_at DESC)`.
+- **Deletion/audit:** E; append-only, never update/delete.
 
 ### `production_capability`
 

@@ -68,9 +68,11 @@ Authenticated staff open `/control/products` to select a canonical product and t
 
 ## Tooling registry
 
-`/control/tooling` manages the physical mold registry, lifecycle status and
-resource counters. It intentionally excludes production, maintenance, repair
-and R&D workflows. See the [Tooling foundation](docs/development/tooling-foundation.md).
+`/control/tooling` manages the physical mold registry, lifecycle status,
+resource counters and immutable maintenance/shot history. It intentionally
+excludes production, warehouse, automatic write-off and R&D workflows. See the
+[Tooling foundation](docs/development/tooling-foundation.md) and
+[maintenance lifecycle](docs/development/tooling-maintenance.md).
 
 ## Read first
 

@@ -1,7 +1,15 @@
 import { z } from 'zod';
 
-import { toolStatusValues, type ActiveToolStatus } from '../domain/tool';
-import type { ToolWriteInput } from './tooling';
+import {
+  toolMaintenanceTypeValues,
+  toolStatusValues,
+  type ActiveToolStatus,
+} from '../domain/tool';
+import type {
+  ToolMaintenanceInput,
+  ToolShotIncrementInput,
+  ToolWriteInput,
+} from './tooling';
 
 const activeStatuses = toolStatusValues.filter(
   (status): status is ActiveToolStatus => status !== 'archived',
@@ -64,6 +72,10 @@ export const toolFormSchema = z.object({
 const queryValue = (value: unknown) => (Array.isArray(value) ? value[0] : value);
 
 export const toolListQuerySchema = z.object({
+  attention: z.preprocess(
+    queryValue,
+    z.enum(['all', 'service_due', 'repair', 'low_resource']).optional().catch('all'),
+  ),
   productId: z.preprocess(
     queryValue,
     z.string().uuid().optional().catch(undefined),
@@ -78,6 +90,35 @@ export const toolListQuerySchema = z.object({
   ),
 });
 
+const maintenanceFormSchema = z.object({
+  comment: optionalText(8_000),
+  idempotencyKey: z.string().uuid(),
+  occurredOn: z.string().date('Выберите дату обслуживания.'),
+  performedBy: requiredText('Исполнитель', 240),
+  shotCountAtEvent: integerField('Количество съёмов', 0),
+  type: z.enum(toolMaintenanceTypeValues),
+});
+
+const shotIncrementFormSchema = z.object({
+  idempotencyKey: z.string().uuid(),
+  quantity: z.preprocess(
+    (value) => (value === '' || value === null ? undefined : value),
+    z.coerce
+      .number()
+      .int('Количество съёмов должно быть целым числом.')
+      .min(1, 'Добавьте хотя бы один съём.')
+      .max(2_147_483_647),
+  ),
+});
+
+function fieldErrors(error: z.ZodError) {
+  return Object.fromEntries(
+    Object.entries(error.flatten().fieldErrors).filter(
+      (entry): entry is [string, string[]] => Boolean(entry[1]?.length),
+    ),
+  );
+}
+
 export function toolInputFromFormData(
   formData: FormData,
 ):
@@ -85,13 +126,8 @@ export function toolInputFromFormData(
   | { fieldErrors: Record<string, string[]>; formError: string } {
   const parsed = toolFormSchema.safeParse(Object.fromEntries(formData.entries()));
   if (!parsed.success) {
-    const fieldErrors = Object.fromEntries(
-      Object.entries(parsed.error.flatten().fieldErrors).filter(
-        (entry): entry is [string, string[]] => Boolean(entry[1]?.length),
-      ),
-    );
     return {
-      fieldErrors,
+      fieldErrors: fieldErrors(parsed.error),
       formError: 'Проверьте обязательные поля и числовые значения.',
     };
   }
@@ -104,4 +140,37 @@ export function toolInputFromFormData(
         purchasePrice === null ? null : Math.round(purchasePrice * 100),
     },
   };
+}
+
+export function toolMaintenanceInputFromFormData(
+  formData: FormData,
+  recordedBySubject: string,
+):
+  | { data: ToolMaintenanceInput }
+  | { fieldErrors: Record<string, string[]>; formError: string } {
+  const parsed = maintenanceFormSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) {
+    return {
+      fieldErrors: fieldErrors(parsed.error),
+      formError: 'Проверьте данные обслуживания.',
+    };
+  }
+  return { data: { ...parsed.data, recordedBySubject } };
+}
+
+export function toolShotIncrementInputFromFormData(
+  formData: FormData,
+  occurredOn: string,
+  recordedBySubject: string,
+):
+  | { data: ToolShotIncrementInput }
+  | { fieldErrors: Record<string, string[]>; formError: string } {
+  const parsed = shotIncrementFormSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) {
+    return {
+      fieldErrors: fieldErrors(parsed.error),
+      formError: 'Проверьте количество съёмов.',
+    };
+  }
+  return { data: { ...parsed.data, occurredOn, recordedBySubject } };
 }
