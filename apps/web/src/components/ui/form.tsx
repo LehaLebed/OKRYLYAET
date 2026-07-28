@@ -28,7 +28,6 @@ import {
   mergeFieldErrors,
   normalizeFormValues,
   resetFormSnapshot,
-  shouldConfirmFormLeave,
   updateFormSnapshotValues,
   type FormErrors,
   type FormFieldErrors,
@@ -36,6 +35,7 @@ import {
   type FormValue,
   type FormValues,
 } from './form-state';
+import { useFormNavigationGuard } from './navigation-guard';
 
 export type FormActionResult = unknown;
 export type FormAction = (formData: FormData) => FormActionResult | Promise<FormActionResult>;
@@ -220,7 +220,6 @@ export function Form({
   ...props
 }: FormProps) {
   const formRef = useRef<HTMLFormElement>(null);
-  const pendingHrefRef = useRef<string | null>(null);
   const dirtyRef = useRef(false);
   const [snapshot, setSnapshot] = useState<FormSnapshotState>(() =>
     createFormSnapshotState(initialValues ?? emptyValues),
@@ -231,9 +230,9 @@ export function Form({
     initialServerErrors ?? { fieldErrors: {} },
   );
   const [submitting, setSubmitting] = useState(false);
-  const [leaveOpen, setLeaveOpen] = useState(false);
   const inactive = disabled || loading || submitting;
   const dirty = snapshotReady && isFormDirty(snapshot);
+  const navigationGuard = useFormNavigationGuard(warnOnDiscard && dirty);
   const errors = useMemo(
     () => mergeFieldErrors(validationErrors, serverErrors.fieldErrors),
     [serverErrors.fieldErrors, validationErrors],
@@ -306,43 +305,6 @@ export function Form({
   const submit = useCallback((submitter?: SubmitControl | null) => {
     formRef.current?.requestSubmit(submitter ?? undefined);
   }, []);
-
-  useEffect(() => {
-    if (!warnOnDiscard || !dirty) return undefined;
-
-    const beforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
-    const interceptNavigation = (event: MouseEvent) => {
-      const link =
-        event.target instanceof Element
-          ? event.target.closest<HTMLAnchorElement>('a[href]')
-          : null;
-      if (
-        !link ||
-        event.defaultPrevented ||
-        !shouldConfirmFormLeave({
-          dirty,
-          modifiedClick: event.metaKey || event.ctrlKey || event.shiftKey || event.altKey,
-          target: link.target,
-          warnOnDiscard,
-        })
-      ) {
-        return;
-      }
-      event.preventDefault();
-      pendingHrefRef.current = link.href;
-      setLeaveOpen(true);
-    };
-
-    window.addEventListener('beforeunload', beforeUnload);
-    document.addEventListener('click', interceptNavigation, true);
-    return () => {
-      window.removeEventListener('beforeunload', beforeUnload);
-      document.removeEventListener('click', interceptNavigation, true);
-    };
-  }, [dirty, warnOnDiscard]);
 
   function collectNativeValidation(event: InvalidEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -480,17 +442,9 @@ export function Form({
         {children}
       </form>
       <ConfirmLeaveDialog
-        onLeave={() => {
-          const href = pendingHrefRef.current;
-          pendingHrefRef.current = null;
-          setLeaveOpen(false);
-          if (href) window.location.assign(href);
-        }}
-        onStay={() => {
-          pendingHrefRef.current = null;
-          setLeaveOpen(false);
-        }}
-        open={leaveOpen}
+        onLeave={navigationGuard.confirm}
+        onStay={navigationGuard.cancel}
+        open={navigationGuard.open}
       />
     </FormContext.Provider>
   );

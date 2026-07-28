@@ -7,7 +7,6 @@ import {
   isFormDirty,
   mapServerErrors,
   resetFormSnapshot,
-  shouldConfirmFormLeave,
   updateFormSnapshotValues,
 } from './form-state';
 
@@ -87,32 +86,5 @@ describe('form errors', () => {
         ['name', 'price', 'quantity'],
       ),
     ).toBe('price');
-  });
-});
-
-describe('confirm leave', () => {
-  it('opens only for an unmodified navigation with unsaved changes', () => {
-    expect(
-      shouldConfirmFormLeave({
-        dirty: true,
-        target: '',
-        warnOnDiscard: true,
-      }),
-    ).toBe(true);
-    expect(
-      shouldConfirmFormLeave({
-        dirty: false,
-        target: '',
-        warnOnDiscard: true,
-      }),
-    ).toBe(false);
-    expect(
-      shouldConfirmFormLeave({
-        dirty: true,
-        modifiedClick: true,
-        target: '',
-        warnOnDiscard: true,
-      }),
-    ).toBe(false);
   });
 });

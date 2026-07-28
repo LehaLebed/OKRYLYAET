@@ -53,6 +53,15 @@ export {
   type FormValue,
   type FormValues,
 } from './form-state';
+export {
+  NavigationGuardProvider,
+  useFormNavigationGuard,
+  useGuardedRouter,
+} from './navigation-guard';
+export type {
+  NavigationIntent,
+  NavigationOptions,
+} from './navigation-guard-state';
 
 type ClassNameProps = { className?: string };
 

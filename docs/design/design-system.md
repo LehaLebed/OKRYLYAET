@@ -70,10 +70,27 @@ Consumers must not create a second source of truth for these states.
 5. A successful action promotes the current values to the new initial
    snapshot. Navigation is no longer blocked after that promotion.
 
-`ConfirmLeaveDialog` uses the shared `Dialog` primitive for in-application link
-navigation. It traps focus, supports Escape, returns focus on cancellation and
-offers explicit stay/leave actions. Browser close or refresh still uses the
-native `beforeunload` warning because a custom dialog cannot replace it.
+`NavigationGuardProvider` is mounted once at the application boundary. Dirty
+forms register with it; clean forms do not block anything. The guard covers
+internal links, guarded `router.push` / `router.replace`, browser back and
+forward traversal, and restores a cancelled history transition. Confirmed
+internal transitions continue through the Next.js client router.
+
+Client components that navigate programmatically while a form may be dirty
+must use `useGuardedRouter()` instead of importing `useRouter()` directly. It
+keeps the normal `push`, `replace`, `back`, `forward`, `refresh` and `prefetch`
+surface while routing destructive transitions through the shared guard.
+
+`ConfirmLeaveDialog` uses the shared `Dialog` primitive. It traps focus,
+supports Escape, returns focus on cancellation and offers explicit stay/leave
+actions. A successful save promotes the snapshot, unregisters the blocker and
+closes any obsolete pending confirmation. The native `beforeunload` warning is
+reserved for closing/reloading the tab and external document navigation that
+cannot be completed through the client router.
+
+The provider uses scoped event listeners and history-entry metadata with
+cleanup. It does not replace or monkey-patch `window.history` or the Next.js
+router.
 
 ### Validation and focus
 

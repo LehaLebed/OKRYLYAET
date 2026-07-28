@@ -155,17 +155,3 @@ export function firstErrorField(errors: FormFieldErrors, availableFields: string
   const fields = new Set(availableFields);
   return Object.keys(errors).find((field) => fields.has(field));
 }
-
-export function shouldConfirmFormLeave({
-  dirty,
-  modifiedClick = false,
-  target,
-  warnOnDiscard,
-}: {
-  dirty: boolean;
-  modifiedClick?: boolean;
-  target?: string | null;
-  warnOnDiscard: boolean;
-}) {
-  return dirty && warnOnDiscard && !modifiedClick && target !== '_blank';
-}
