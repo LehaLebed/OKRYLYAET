@@ -91,4 +91,12 @@ describe('tracked SQL migrations', () => {
     expect(sql).toContain('REFERENCES "production_group"("id") ON DELETE RESTRICT');
     expect(sql).not.toMatch(/DROP TABLE|ALTER TABLE "(inventory_|production_job|production_group)"/i);
   });
+  it('adds the operational order workspace without replacing canonical aggregates', () => {
+    const journal = readFileSync(resolve(migrationsDirectory, 'meta/_journal.json'), 'utf8');
+    const sql = migration('0013_order_workspace.sql');
+    expect(journal).toContain('0013_order_workspace');
+    expect(sql).toContain('ADD COLUMN "priority"');
+    expect(sql).toContain('ADD COLUMN "base_price_minor"');
+    expect(sql).not.toMatch(/DROP TABLE|RENAME COLUMN/i);
+  });
 });

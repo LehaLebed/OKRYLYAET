@@ -122,8 +122,8 @@ export function DefinitionList({ items }: { items: Array<{ term: string; value: 
   return <dl className="ui-definition-list">{items.map((item) => <div key={item.term}><dt>{item.term}</dt><dd>{item.value}</dd></div>)}</dl>;
 }
 
-export function StatCard({ label, value }: { label: string; value: string }) {
-  return <Card className="ui-stat-card"><span>{label}</span><strong>{value}</strong></Card>;
+export function StatCard({ label, value, helper }: { label: string; value: string; helper?: string }) {
+  return <Card className="ui-stat-card"><span>{label}</span><strong>{value}</strong>{helper ? <small>{helper}</small> : null}</Card>;
 }
 
 export function Table({ children, className, ...props }: TableHTMLAttributes<HTMLTableElement> & { children: ReactNode }) {

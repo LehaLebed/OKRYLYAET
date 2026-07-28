@@ -14,8 +14,9 @@
     "./production-jobs": "./src/production-jobs.ts",
     "./catalog-management": "./src/catalog-management.ts",
     "./configuration-studio": "./src/configuration-studio.ts",
-    "./customer-workspace": "./src/customer-workspace.ts"
-    ,"./production-commands": "./src/production-commands.ts"
+    "./customer-workspace": "./src/customer-workspace.ts",
+    "./order-workspace": "./src/order-workspace.ts",
+    "./production-commands": "./src/production-commands.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -1010,6 +1010,9 @@ export const customerOrder = pgTable('customer_order', {
   destinationCity: text('destination_city'),
   transportCompany: text('transport_company'),
   customerNotes: text('customer_notes'),
+  priority: text('priority').notNull().default('normal'),
+  shippingStatus: text('shipping_status').notNull().default('not_ready'),
+  trackingNumber: text('tracking_number'),
   productionAuthorizationMethod: text('production_authorization_method'),
   productionAuthorizedBySubject: text('production_authorized_by_subject'),
   productionAuthorizedAt: timestamp('production_authorized_at', { withTimezone: true }),
@@ -1025,6 +1028,8 @@ export const customerOrder = pgTable('customer_order', {
   check('customer_order_fulfillment_check', sql`${table.fulfillmentMethod} IN ('pickup', 'transport_company')`),
   check('customer_order_authorization_check', sql`${table.productionAuthorizationMethod} IS NULL OR ${table.productionAuthorizationMethod} IN ('payment_condition_met', 'owner_manual_override')`),
   check('customer_order_shipping_requirements', sql`${table.fulfillmentMethod} <> 'transport_company' OR (${table.recipientName} IS NOT NULL AND ${table.destinationCity} IS NOT NULL AND ${table.transportCompany} IS NOT NULL)`),
+  check('customer_order_priority_check', sql`${table.priority} IN ('normal', 'high')`),
+  check('customer_order_shipping_status_check', sql`${table.shippingStatus} IN ('not_ready', 'ready_for_pickup', 'prepared', 'shipped', 'completed')`),
 ]);
 
 /** Frozen commercial/configuration data belongs to the order line, not the product. */
@@ -1037,6 +1042,9 @@ export const customerOrderItem = pgTable('customer_order_item', {
   quantity: integer('quantity').notNull().default(1),
   fulfillmentStatus: text('fulfillment_status').notNull().default('unplanned'),
   acceptedConfigurationSnapshot: jsonb('accepted_configuration_snapshot'),
+  basePriceMinor: integer('base_price_minor'),
+  totalPriceMinor: integer('total_price_minor'),
+  requiredAt: timestamp('required_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
@@ -1045,6 +1053,8 @@ export const customerOrderItem = pgTable('customer_order_item', {
   index('customer_order_item_group_idx').on(table.productionGroupId),
   check('customer_order_item_quantity_check', sql`${table.quantity} > 0`),
   check('customer_order_item_fulfillment_check', sql`${table.fulfillmentStatus} IN ('unplanned', 'reserved', 'production_needed', 'in_production', 'ready', 'cancelled')`),
+  check('customer_order_item_price_check', sql`${table.basePriceMinor} IS NULL OR ${table.basePriceMinor} >= 0`),
+  check('customer_order_item_total_price_check', sql`${table.totalPriceMinor} IS NULL OR ${table.totalPriceMinor} >= 0`),
 ]);
 
 /** Links the canonical inventory reservation to the commercial order line. */

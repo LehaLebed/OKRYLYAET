@@ -114,6 +114,7 @@ export function controlRouteMeta(pathname: string): { breadcrumbs: ControlBreadc
   if (pathname === '/control/customers') return { title: 'Клиенты', breadcrumbs: [{ label: 'Клиенты' }] };
   if (/^\/control\/customers\/[^/]+$/.test(pathname)) return { title: 'Клиент', breadcrumbs: [{ label: 'Клиенты', href: '/control/customers' }, { label: 'Карточка клиента' }] };
   if (pathname === '/control/orders') return { title: 'Заказы', breadcrumbs: [{ label: 'Клиенты', href: '/control/customers' }, { label: 'Заказы' }] };
+  if (/^\/control\/orders\/[^/]+$/.test(pathname)) return { title: 'Заказ', breadcrumbs: [{ label: 'Клиенты', href: '/control/customers' }, { label: 'Заказы', href: '/control/orders' }, { label: 'Заказ' }] };
   if (pathname === '/control/sales-channels') return { title: 'Публикация', breadcrumbs: [{ label: 'Публикация' }] };
 
   return { title: 'Панель управления', breadcrumbs: [{ label: 'Панель управления' }] };
