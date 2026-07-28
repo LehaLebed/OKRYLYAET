@@ -16,3 +16,28 @@
 14. A configuration scenario is an approved product definition: groups, applicability, labels and production effects are versioned data, not UI logic.
 15. Shared pair choices are applied once; left/right preparation remains independently traceable.
 16. A public product page identifies one commercial item and embeds configuration only when that commercial scope is fully supported by the authoritative calculation policy.
+
+## Design-system foundation
+
+The interface uses one shared, semantic design system across the public site and
+the Control Panel.
+
+- The visual language is light, calm and technical: white surfaces, measured
+  blue accents, quiet borders and minimal shadows.
+- Components consume tokens from `apps/web/src/app/styles.css`; product modules
+  do not introduce their own colours, spacing scales, focus rings or primitive
+  controls.
+- Buttons use the primary, secondary, ghost or danger hierarchy. A destructive
+  action must never look identical to a normal save action.
+- Cards group one bounded object, decision or task. Empty states explain what is
+  absent and offer a useful next action where one exists.
+- Tables use the shared toolbar, loading skeleton, empty state and pagination
+  foundations. Business modules supply their own data and filters.
+- Messages communicate success, warning, error or neutral information with text
+  as well as colour.
+- Tooltips are supplementary help, keyboard-reachable through their trigger and
+  never the sole place where an essential instruction appears.
+- Lucide is the single icon library. Icon meanings are fixed in the shared UI
+  layer rather than drawn independently by individual screens.
+- The token architecture includes a future dark-mode mapping, but dark mode is
+  not enabled in the product until explicitly approved.
