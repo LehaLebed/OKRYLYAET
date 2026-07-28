@@ -78,7 +78,7 @@ function Content({ productId, workspace }: { productId: string; workspace: Works
   return <Form action={saveProductContent.bind(null, productId)} className="product-workspace__content">
     <FormSection description="Эти тексты используются в рабочем пространстве и будущих публичных read models." title="Основная информация">
       <FormGrid columns={2}>
-        <FormField id="publicName" label="Полное название" required><Input defaultValue={workspace.item.publicName} id="publicName" name="publicName" required /></FormField>
+        <FormField id="publicName" label="Полное название" required validationMessage="Введите название товара от 2 до 240 символов."><Input defaultValue={workspace.item.publicName} id="publicName" name="publicName" required /></FormField>
         <FormField description="Для списков и коротких карточек." id="shortDescription" label="Краткое описание" optional><Textarea defaultValue={workspace.item.shortDescription ?? ''} id="shortDescription" name="shortDescription" /></FormField>
       </FormGrid>
       <FormField id="fullDescription" label="Описание для покупателя" optional><Textarea defaultValue={workspace.item.fullDescription ?? ''} id="fullDescription" name="fullDescription" /></FormField>

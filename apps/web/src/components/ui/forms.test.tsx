@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { Form, FormField, MoneyInput, PhoneInput, SearchSelect, StickyFormActions } from './index';
+import { ConfirmLeaveDialog, Form, FormField, FormValidationSummary, MoneyInput, PhoneInput, SearchSelect, StickyFormActions } from './index';
+import { formValueSnapshot, isFormDirty, normalizeServerValidation } from './form';
 
 describe('unified form system', () => {
   it('connects a required field to clear, actionable validation feedback', () => {
@@ -22,7 +23,26 @@ describe('unified form system', () => {
 
   it('renders a stable save action area', () => {
     const html = renderToStaticMarkup(<Form warnOnDiscard={false}><StickyFormActions saveAndCloseLabel="Сохранить и закрыть" /></Form>);
-    expect(html).toContain('Есть несохранённые изменения');
+    expect(html).toContain('Изменения сохранены');
     expect(html).toContain('Сохранить и закрыть');
+  });
+
+  it('uses snapshots so reverting every value clears the dirty state', () => {
+    const initial = formValueSnapshot([['name', 'Крыло'], ['published', true]]);
+    const changed = formValueSnapshot([['name', 'Крыло усиленное'], ['published', true]]);
+    const restored = formValueSnapshot([['published', true], ['name', 'Крыло']]);
+    expect(isFormDirty(initial, changed)).toBe(true);
+    expect(isFormDirty(initial, restored)).toBe(false);
+  });
+
+  it('normalizes field and summary errors returned by a server action', () => {
+    expect(normalizeServerValidation({ field: 'price', message: 'Цена должна быть больше нуля.', summary: 'Проверьте цену.' })).toEqual({ errors: [{ field: 'price', message: 'Цена должна быть больше нуля.', summary: 'Проверьте цену.' }], summary: 'Проверьте цену.' });
+    expect(normalizeServerValidation({ errors: [{ field: 'vehicle', message: 'Выберите автомобиль.' }], summary: 'Проверьте форму.' })).toEqual({ errors: [{ field: 'vehicle', message: 'Выберите автомобиль.' }], summary: 'Проверьте форму.' });
+  });
+
+  it('keeps validation summary and leave dialog accessible', () => {
+    const html = renderToStaticMarkup(<><Form warnOnDiscard={false}><FormValidationSummary /></Form><ConfirmLeaveDialog onLeave={() => undefined} onStay={() => undefined} open title="Покинуть без сохранения?" /></>);
+    expect(html).toContain('aria-modal="true"');
+    expect(html).toContain('Покинуть без сохранения?');
   });
 });
