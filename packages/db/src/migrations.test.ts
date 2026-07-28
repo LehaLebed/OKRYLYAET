@@ -69,4 +69,16 @@ describe('tracked SQL migrations', () => {
     expect(sql).not.toMatch(/CREATE TABLE (maintenance|repair|production|r_and_d)/i);
     expect(sql).not.toMatch(/CREATE TABLE .*shot/i);
   });
+  it('adds immutable Tooling maintenance and shot history without other domains', () => {
+    const journal = readFileSync(resolve(migrationsDirectory, 'meta/_journal.json'), 'utf8');
+    const sql = migration('0010_tooling_maintenance.sql');
+    expect(journal).toContain('0010_tooling_maintenance');
+    expect(sql).toContain('CREATE TABLE mold_lifecycle_event');
+    expect(sql).toContain("'scheduled_maintenance'");
+    expect(sql).toContain("'shot_increment'");
+    expect(sql).toContain('shot_count_at_event integer NOT NULL');
+    expect(sql).toContain('idempotency_key uuid NOT NULL');
+    expect(sql).not.toMatch(/CREATE TABLE (production|inventory|warehouse|r_and_d)/i);
+    expect(sql).not.toMatch(/DELETE FROM mold/i);
+  });
 });

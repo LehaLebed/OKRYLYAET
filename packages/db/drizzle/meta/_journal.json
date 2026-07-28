@@ -71,6 +71,13 @@
       "when": 1784925609000,
       "tag": "0009_tooling_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1784925610000,
+      "tag": "0010_tooling_maintenance",
+      "breakpoints": true
     }
   ]
 }

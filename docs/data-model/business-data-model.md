@@ -567,7 +567,7 @@ For a fender bundle, the resolver selects a warehouse-specific **prepacked** pro
 
 ## Deferred entities
 
-These are intentionally not detailed in Sprint 1 but have clear extension points: mold maintenance events, raw-material warehouse inventory, suppliers, purchase orders, shipments, payments, returns, customer addresses, staff roles, notifications, SEO redirects, and analytics fact tables. Adding them must extend this model through foreign keys and module contracts rather than adding copied fields to existing entities.
+These are intentionally not detailed in Sprint 1 but have clear extension points: maintenance work orders beyond the implemented Tooling history, raw-material warehouse inventory, suppliers, purchase orders, shipments, payments, returns, customer addresses, staff roles, notifications, SEO redirects, and analytics fact tables. Adding them must extend this model through foreign keys and module contracts rather than adding copied fields to existing entities.
 
 ## Workflow schema extensions (approved in Sprint 4)
 

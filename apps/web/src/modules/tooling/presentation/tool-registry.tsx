@@ -13,9 +13,13 @@ import {
   type ToolListInput,
   type ToolListRecord,
   type ToolProduct,
+  type ToolDashboardSummary,
 } from '../application/tooling';
 import {
+  calculateToolHealth,
   nextServiceLabel,
+  toolHealthLabels,
+  toolHealthTone,
   toolStatusLabels,
   toolStatusTone,
   toolStatusValues,
@@ -28,10 +32,12 @@ export function ToolRegistry({
   filters,
   products,
   records,
+  summary,
 }: {
   filters: ToolListInput;
   products: ToolProduct[];
   records: ToolListRecord[];
+  summary: ToolDashboardSummary;
 }) {
   return (
     <main className="tooling-page">
@@ -45,6 +51,25 @@ export function ToolRegistry({
           Новая матрица
         </Link>
       </header>
+
+      <section aria-label="Сводка по матрицам" className="tooling-dashboard">
+        <Link className="ui-card tooling-dashboard__card" href="/control/tooling">
+          <span>Всего матриц</span>
+          <strong>{summary.total}</strong>
+        </Link>
+        <Link className="ui-card tooling-dashboard__card" href="/control/tooling?attention=service_due">
+          <span>Требуют ТО</span>
+          <strong>{summary.requiresService}</strong>
+        </Link>
+        <Link className="ui-card tooling-dashboard__card" href="/control/tooling?attention=repair">
+          <span>В ремонте</span>
+          <strong>{summary.inRepair}</strong>
+        </Link>
+        <Link className="ui-card tooling-dashboard__card" href="/control/tooling?attention=low_resource">
+          <span>Ресурс менее 20%</span>
+          <strong>{summary.lowResource}</strong>
+        </Link>
+      </section>
 
       <Form className="tooling-filters" warnOnDiscard={false}>
         <Input
@@ -66,6 +91,16 @@ export function ToolRegistry({
             <option key={product.id} value={product.id}>{product.name}</option>
           ))}
         </Select>
+        <Select
+          aria-label="Состояние матрицы"
+          defaultValue={filters.attention ?? 'all'}
+          name="attention"
+        >
+          <option value="all">Все состояния</option>
+          <option value="service_due">Требует ТО</option>
+          <option value="repair">В ремонте</option>
+          <option value="low_resource">Ресурс &lt;20%</option>
+        </Select>
         <Button type="submit" variant="secondary">Применить</Button>
       </Form>
 
@@ -84,24 +119,30 @@ export function ToolRegistry({
             </tr>
           </thead>
           <tbody>
-            {records.map((record) => (
-              <tr key={record.id}>
-                <td>
-                  <Link href={`/control/tooling/${record.id}`}>{record.internalNumber}</Link>
-                </td>
-                <td>{record.name}</td>
-                <td>{record.productName}</td>
-                <td>
-                  <Badge tone={toolStatusTone(record.status)}>
-                    {toolStatusLabels[record.status]}
-                  </Badge>
-                </td>
-                <td>{record.currentShots.toLocaleString('ru-RU')} / {record.maxShots.toLocaleString('ru-RU')}</td>
-                <td><ToolResourceMeter currentShots={record.currentShots} maxShots={record.maxShots} /></td>
-                <td>{nextServiceLabel(record.currentShots, record.nextServiceAtShots)}</td>
-                <td>{dateFormatter.format(record.updatedAt)}</td>
-              </tr>
-            ))}
+            {records.map((record) => {
+              const health = calculateToolHealth(record);
+              return (
+                <tr key={record.id}>
+                  <td>
+                    <Link href={`/control/tooling/${record.id}`}>{record.internalNumber}</Link>
+                  </td>
+                  <td>{record.name}</td>
+                  <td>{record.productName}</td>
+                  <td>
+                    <div className="tooling-table__status">
+                      <Badge tone={toolStatusTone(record.status)}>
+                        {toolStatusLabels[record.status]}
+                      </Badge>
+                      <Badge tone={toolHealthTone(health)}>{toolHealthLabels[health]}</Badge>
+                    </div>
+                  </td>
+                  <td>{record.currentShots.toLocaleString('ru-RU')} / {record.maxShots.toLocaleString('ru-RU')}</td>
+                  <td><ToolResourceMeter currentShots={record.currentShots} maxShots={record.maxShots} /></td>
+                  <td>{nextServiceLabel(record.currentShots, record.nextServiceAtShots)}</td>
+                  <td>{dateFormatter.format(record.updatedAt)}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </Table>
       ) : (

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { toolInputFromFormData } from './tool-input';
+import {
+  toolInputFromFormData,
+  toolMaintenanceInputFromFormData,
+  toolShotIncrementInputFromFormData,
+} from './tool-input';
 
 function validFormData() {
   const formData = new FormData();
@@ -51,5 +55,38 @@ describe('tool input boundary', () => {
     const formData = validFormData();
     formData.set('maxShots', '0');
     expect(toolInputFromFormData(formData)).toHaveProperty('fieldErrors.maxShots');
+  });
+
+  it('validates a maintenance event and keeps its recorder separate from performer', () => {
+    const formData = new FormData();
+    formData.set('comment', 'Проверены рабочие поверхности');
+    formData.set('idempotencyKey', 'e0283d19-e1c6-4d75-a948-659b8123c360');
+    formData.set('occurredOn', '2026-07-29');
+    formData.set('performedBy', 'Алексей');
+    formData.set('shotCountAtEvent', '620');
+    formData.set('type', 'diagnostics');
+
+    expect(toolMaintenanceInputFromFormData(formData, 'owner@example.test')).toMatchObject({
+      data: {
+        performedBy: 'Алексей',
+        recordedBySubject: 'owner@example.test',
+        shotCountAtEvent: 620,
+        type: 'diagnostics',
+      },
+    });
+  });
+
+  it('requires a positive whole shot increment', () => {
+    const formData = new FormData();
+    formData.set('idempotencyKey', 'e0283d19-e1c6-4d75-a948-659b8123c360');
+    formData.set('quantity', '0');
+
+    expect(
+      toolShotIncrementInputFromFormData(
+        formData,
+        '2026-07-29',
+        'owner@example.test',
+      ),
+    ).toHaveProperty('fieldErrors.quantity');
   });
 });
