@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+
+import { toolInputFromFormData } from './tool-input';
+
+function validFormData() {
+  const formData = new FormData();
+  const entries = {
+    currentShots: '120',
+    internalNumber: 'M-001',
+    manufacturedAt: '',
+    manufacturer: '',
+    maxShots: '1000',
+    name: 'Матрица крыла',
+    nextServiceAtShots: '250',
+    notes: '',
+    productId: 'ecb98eb4-cdf5-441d-84a5-4b77664a9904',
+    purchasePrice: '125000',
+    purchasedAt: '',
+    serviceInterval: '250',
+    status: 'draft',
+    storageLocation: 'М-01',
+    version: '1',
+  };
+
+  for (const [key, value] of Object.entries(entries)) {
+    formData.set(key, value);
+  }
+
+  return formData;
+}
+
+describe('tool input boundary', () => {
+  it('normalizes the form and stores money in minor units', () => {
+    const result = toolInputFromFormData(validFormData());
+    expect(result).toMatchObject({
+      data: {
+        currentShots: 120,
+        purchasePriceMinor: 12_500_000,
+        status: 'draft',
+      },
+    });
+  });
+
+  it('rejects archived as an editable status', () => {
+    const formData = validFormData();
+    formData.set('status', 'archived');
+    expect(toolInputFromFormData(formData)).toHaveProperty('fieldErrors.status');
+  });
+
+  it('rejects a zero maximum resource', () => {
+    const formData = validFormData();
+    formData.set('maxShots', '0');
+    expect(toolInputFromFormData(formData)).toHaveProperty('fieldErrors.maxShots');
+  });
+});

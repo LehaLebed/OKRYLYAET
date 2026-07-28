@@ -251,10 +251,12 @@ erDiagram
   }
   MOLD {
     uuid id PK
-    string mold_code UK
+    string internal_number UK
     string name
     string status
-    date commissioned_on
+    uuid product_id FK
+    int max_shots
+    int current_shots
   }
   MOLD_LIFECYCLE_EVENT {
     uuid id PK
@@ -470,7 +472,7 @@ The ERD uses nullable target foreign keys in `sellable_item`, `stock_item`, `dem
 
 | Entity | Purpose and essential fields | Relationships, scalability, and rationale |
 |---|---|---|
-| **Mold** | A physical manufacturing mold. `id`, `mold_code`, `name`, `status`, `commissioned_on`, condition/ownership fields. | Has ProductionCapabilities and lifecycle/maintenance events. It is independent from Product because a product can change revision or be supported by multiple molds. |
+| **Mold / Tool** | A physical manufacturing mold. The current registry stores `internal_number`, name, status, primary `product_id`, version, location/acquisition facts, resource counters, notes and lifecycle timestamps. | Existing variant bridges describe related physical outputs. Production capabilities and immutable maintenance/repair events remain future aggregates and are not simulated by the registry. |
 | **Material** | Approved raw-material master data. `id`, `material_code`, `name`, `material_type`, `unit_of_measure`, technical specification/reference, `is_active`. | Used by ProductionMaterialRequirement. It captures vinyl ester resin and other materials without yet committing to raw-material inventory or procurement. |
 | **ProductionCapability** | An approved method to make a physical variant using a mold. `id`, `product_variant_id`, `mold_id`, `status`, `standard_lead_time_days`, yield/quality notes. | Links the output SKU to a usable mold and material requirements. Multiple capabilities allow mold replacement, parallel capacity, revisions, and retired molds without rewriting product data. |
 | **ProductionMaterialRequirement** *(supporting)* | Versioned bill-of-material input per capability. `id`, `production_capability_id`, `material_id`, `quantity_per_unit`, `unit_of_measure`, `effective dates`. | Supports materials and cost/consumption analysis later. It avoids placing material columns directly on ProductVariant. |

@@ -251,15 +251,16 @@ The original draft terms `vehicle_generation` and `vehicle_configuration` below 
 
 ### `mold`
 
-- **Purpose:** physical mold master.
-- **Columns:** `id uuid NN`; `mold_code text NN`; `name text NN`; `status text NN`; `commissioned_on date N`; `condition_notes text N`.
-- **PK/FKs:** PK `id`; no FKs.
-- **Constraints/indexes:** unique `mold_code`; mold-status check; index `(status, mold_code)`.
-- **Deletion/audit:** M; retired molds remain permanently for production history.
+- **Purpose:** physical mold master, exposed by the Tooling module.
+- **Columns:** `id uuid NN`; `internal_number text NN`; `name text NN`; `status text NN`; `product_id uuid NN`; `version integer NN`; `storage_location text N`; `manufacturer text N`; `manufactured_at date N`; `purchased_at date N`; `purchase_price_minor integer N`; `max_shots integer NN`; `current_shots integer NN`; `service_interval integer N`; `next_service_at_shots integer N`; `notes text N`; lifecycle timestamps.
+- **PK/FKs:** PK `id`; FK `product_id → product` restrict. Existing `product_variant_mold` links remain the variant compatibility bridge.
+- **Constraints/indexes:** unique `internal_number`; controlled Tooling status; positive version/max resource; nonnegative price/current/next-service values; archive/status consistency; indexes `(status, updated_at DESC)` and `product_id`.
+- **Deletion/audit:** M; archive/restore only. Restore returns to `draft`; no physical record is deleted.
 
 ### `mold_lifecycle_event`
 
-- **Purpose:** immutable maintenance, repair, inspection, or lifecycle history.
+- **Implementation status:** future extension; intentionally absent from the Tooling foundation.
+- **Purpose:** immutable maintenance, repair, inspection, or lifecycle history once its sprint is approved.
 - **Columns:** `id uuid NN`; `mold_id uuid NN`; `event_type text NN`; `occurred_at timestamptz NN`; `recorded_at timestamptz NN`; `recorded_by_subject text NN`; `idempotency_key uuid NN`; `notes text N`; `status_after text N`.
 - **PK/FKs:** PK `id`; FK `mold_id → mold` restrict.
 - **Constraints/indexes:** unique `(mold_id, idempotency_key)`; event/status checks; index `(mold_id, occurred_at DESC)`.

@@ -52,8 +52,8 @@ The price module may give the bundle a discounted price. If a warehouse stores t
 | inventory_ledger_entry | Immutable physical stock movement for a variant at a warehouse. |
 | inventory_balance | Current projected on-hand/reserved/available quantities for fast reads. |
 | inventory_reservation | Time-bounded claim on available physical units. |
-| mold | A physical manufacturing mold. |
-| mold_lifecycle_event | Inspection, activation, retirement, repair, or maintenance event. |
+| mold / tool | A physical manufacturing mold and its registry/resource master data. |
+| mold_lifecycle_event *(future)* | A later immutable inspection, activation, retirement, repair, or maintenance event; not part of the Tooling foundation. |
 | production_capability | Links a variant to a capable mold and production policy. |
 | production_order | Request to manufacture a quantity of a physical variant. |
 | customer | Customer business profile; may exist without a login. |
@@ -75,6 +75,6 @@ Use explicit status fields constrained by enums/check constraints, accompanied b
 - product: draft, active, archived;
 - warehouse availability: ready_to_ship, manufactured_on_demand, reserved, unavailable;
 - production order: planned, queued, in_progress, quality_check, completed, cancelled;
-- mold: active, maintenance_due, under_repair, retired.
+- mold: draft, production, maintenance, repair, retired, archived.
 
 Availability is a projection from inventory, reservations, production capability, and policy. It is not a hand-maintained product field.

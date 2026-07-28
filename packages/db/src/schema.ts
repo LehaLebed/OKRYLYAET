@@ -1,4 +1,4 @@
-import { bigint, boolean, check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { bigint, boolean, check, date, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 export const appUser = pgTable('app_user', {
@@ -611,20 +611,47 @@ export const shippingPackage = pgTable('shipping_package', {
   notesForWarehouse: text('notes_for_warehouse'),
 }, (table) => [uniqueIndex('shipping_package_place_uq').on(table.shippingProfileId, table.placeNumber)]);
 
-/** A mold is master data only here; production workflow remains outside Sprint 13. */
-export const mold = pgTable('mold', {
+/** Tooling master data only. Work orders, service and repair events are separate future aggregates. */
+export const tool = pgTable('mold', {
   id: uuid('id').primaryKey().defaultRandom(),
-  code: text('code').notNull(),
+  internalNumber: text('internal_number').notNull(),
   name: text('name').notNull(),
-  active: boolean('active').notNull().default(true),
+  status: text('status').notNull().default('draft'),
+  productId: uuid('product_id').notNull().references(() => product.id, { onDelete: 'restrict' }),
+  version: integer('version').notNull().default(1),
+  storageLocation: text('storage_location'),
+  manufacturer: text('manufacturer'),
+  manufacturedAt: date('manufactured_at'),
+  purchasedAt: date('purchased_at'),
+  purchasePriceMinor: integer('purchase_price_minor'),
+  maxShots: integer('max_shots').notNull(),
+  currentShots: integer('current_shots').notNull().default(0),
+  serviceInterval: integer('service_interval'),
+  nextServiceAtShots: integer('next_service_at_shots'),
+  notes: text('notes'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   archivedAt: timestamp('archived_at', { withTimezone: true }),
-}, (table) => [uniqueIndex('mold_code_uq').on(table.code)]);
+}, (table) => [
+  uniqueIndex('mold_internal_number_uq').on(table.internalNumber),
+  index('mold_status_updated_idx').on(table.status, table.updatedAt.desc()),
+  index('mold_product_idx').on(table.productId),
+  check('mold_status_check', sql`${table.status} IN ('draft','production','maintenance','repair','retired','archived')`),
+  check('mold_version_positive', sql`${table.version} > 0`),
+  check('mold_purchase_price_nonnegative', sql`${table.purchasePriceMinor} IS NULL OR ${table.purchasePriceMinor} >= 0`),
+  check('mold_max_shots_positive', sql`${table.maxShots} > 0`),
+  check('mold_current_shots_nonnegative', sql`${table.currentShots} >= 0`),
+  check('mold_service_interval_positive', sql`${table.serviceInterval} IS NULL OR ${table.serviceInterval} > 0`),
+  check('mold_next_service_nonnegative', sql`${table.nextServiceAtShots} IS NULL OR ${table.nextServiceAtShots} >= 0`),
+  check('mold_archived_status_consistency', sql`(${table.status} = 'archived') = (${table.archivedAt} IS NOT NULL)`),
+]);
+
+/** Backward-compatible schema name for existing catalog relations. */
+export const mold = tool;
 
 export const productVariantMold = pgTable('product_variant_mold', {
   productVariantId: uuid('product_variant_id').notNull().references(() => productVariant.id, { onDelete: 'restrict' }),
-  moldId: uuid('mold_id').notNull().references(() => mold.id, { onDelete: 'restrict' }),
+  moldId: uuid('mold_id').notNull().references(() => tool.id, { onDelete: 'restrict' }),
   active: boolean('active').notNull().default(true),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   archivedAt: timestamp('archived_at', { withTimezone: true }),

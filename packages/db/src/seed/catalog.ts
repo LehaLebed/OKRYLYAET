@@ -31,7 +31,7 @@ export async function seedCatalogFoundation(): Promise<void> {
     await db.insert(productFitment).values({ productVariantId: variantId, vehicleBodyId: lc100.id, status: 'verified' }).onConflictDoNothing();
     await db.insert(sellableItem).values({ itemType: 'variant', productVariantId: variantId }).onConflictDoNothing();
     await db.insert(stockItem).values({ stockItemType: 'individual_variant', sku: `${item.sku}-STOCK`, productVariantId: variantId }).onConflictDoNothing();
-    const moldId = await idFor(db.insert(mold).values({ code: `${item.sku}-MOLD`, name: `Land Cruiser 100: ${item.side === 'left' ? 'левое' : 'правое'} крыло` }).onConflictDoUpdate({ target: mold.code, set: { active: true, archivedAt: null } }).returning({ id: mold.id }));
+    const moldId = await idFor(db.insert(mold).values({ internalNumber: `${item.sku}-MOLD`, maxShots: 2_000, name: `Land Cruiser 100: ${item.side === 'left' ? 'левое' : 'правое'} крыло`, productId, status: 'production' }).onConflictDoUpdate({ target: mold.internalNumber, set: { maxShots: 2_000, productId, status: 'production', archivedAt: null } }).returning({ id: mold.id }));
     await db.insert(productVariantMold).values({ productVariantId: variantId, moldId }).onConflictDoNothing();
   }
 

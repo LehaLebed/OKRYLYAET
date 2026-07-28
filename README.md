@@ -66,6 +66,12 @@ Authenticated staff open `/control/products` to select a canonical product and t
 
 `/control/vehicles` is the operational view of the existing canonical vehicle taxonomy. It preserves `manufacturer → vehicle_model → vehicle_body` and enriches the body record with optional series, platform/chassis aliases, restyle phases, bidirectional compatibility, OEM references, media roles and SEO metadata. It does not create extra public URL levels.
 
+## Tooling registry
+
+`/control/tooling` manages the physical mold registry, lifecycle status and
+resource counters. It intentionally excludes production, maintenance, repair
+and R&D workflows. See the [Tooling foundation](docs/development/tooling-foundation.md).
+
 ## Read first
 
 1. [Architecture overview](docs/architecture/overview.md)

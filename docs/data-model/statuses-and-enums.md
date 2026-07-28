@@ -24,7 +24,7 @@ Initial implementations store controlled values as `text` with named `CHECK` con
 | `reservation_status` | `active`, `released`, `consumed`, `expired`, `cancelled` | A reservation is active only while it reduces available stock. |
 | `assembly_status` | `draft`, `completed`, `cancelled` | Only completed assembly posts movements. |
 | `price_status` | `scheduled`, `active`, `expired`, `cancelled` | A price may be prepared before its validity starts. |
-| `mold_status` | `active`, `maintenance_due`, `under_repair`, `retired` | Only active molds are eligible for a production capability. |
+| `mold_status` | `draft`, `production`, `maintenance`, `repair`, `retired`, `archived` | Tooling registry lifecycle. These values do not create production, maintenance or repair work. |
 | `mold_event_type` | `inspection`, `maintenance`, `repair`, `activation`, `retirement`, `condition_change` | Immutable mold lifecycle event. |
 | `material_type` | `vinyl_ester_resin`, `fiberglass`, `gelcoat`, `pigment`, `hardener`, `release_agent`, `adhesive`, `packaging`, `other` | Master/recipe classification; not raw-material stock. |
 | `capability_status` | `active`, `paused`, `retired` | Only active capability can be selected for production. |

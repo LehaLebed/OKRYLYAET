@@ -47,6 +47,7 @@ export const controlNavigation: Array<ControlNavigationLink | ControlNavigationG
       { href: '/control/operations', label: 'Операции', glyph: '▧' },
     ],
   },
+  { href: '/control/tooling', label: 'Матрицы', glyph: '◫' },
   {
     id: 'inventory',
     label: 'Склад',
@@ -87,6 +88,9 @@ export function controlRouteMeta(pathname: string): { breadcrumbs: ControlBreadc
   if (pathname === '/control/options') return { title: 'Опции подготовки', breadcrumbs: [catalog, { label: 'Опции подготовки' }] };
   if (/^\/control\/options\/[^/]+$/.test(pathname)) return { title: 'Опция подготовки', breadcrumbs: [catalog, { label: 'Опции подготовки', href: '/control/options' }, { label: 'Опция' }] };
   if (pathname === '/control/operations') return { title: 'Операции', breadcrumbs: [{ label: 'Производство' }, { label: 'Операции' }] };
+  if (pathname === '/control/tooling') return { title: 'Матрицы', breadcrumbs: [{ label: 'Матрицы' }] };
+  if (pathname === '/control/tooling/new') return { title: 'Новая матрица', breadcrumbs: [{ label: 'Матрицы', href: '/control/tooling' }, { label: 'Новая матрица' }] };
+  if (/^\/control\/tooling\/[^/]+$/.test(pathname)) return { title: 'Матрица', breadcrumbs: [{ label: 'Матрицы', href: '/control/tooling' }, { label: 'Матрица' }] };
   if (pathname === '/control/inventory') return { title: 'Остатки', breadcrumbs: [{ label: 'Склад' }, { label: 'Остатки' }] };
   if (pathname === '/control/warehouses') return { title: 'Склады и цены', breadcrumbs: [{ label: 'Склад' }, { label: 'Склады и цены' }] };
   if (pathname === '/control/sales-channels') return { title: 'Публикация', breadcrumbs: [{ label: 'Публикация' }] };

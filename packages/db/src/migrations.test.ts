@@ -57,4 +57,16 @@ describe('tracked SQL migrations', () => {
     expect(sql).not.toMatch(/ALTER TABLE (manufacturer|vehicle_model|vehicle_body) RENAME/i);
     expect(sql).not.toMatch(/DROP TABLE (manufacturer|vehicle_model|vehicle_body)/i);
   });
+  it('extends the existing mold registry as tooling without adding workflow tables', () => {
+    const journal = readFileSync(resolve(migrationsDirectory, 'meta/_journal.json'), 'utf8');
+    const sql = migration('0009_tooling_foundation.sql');
+    expect(journal).toContain('0009_tooling_foundation');
+    expect(sql).toContain('ALTER TABLE mold RENAME COLUMN code TO internal_number');
+    expect(sql).toContain("status IN ('draft','production','maintenance','repair','retired','archived')");
+    expect(sql).toContain('ADD COLUMN current_shots integer NOT NULL DEFAULT 0');
+    expect(sql).toContain('A mold linked to variants from multiple products requires an explicit product choice.');
+    expect(sql).toContain('ALTER COLUMN max_shots SET NOT NULL');
+    expect(sql).not.toMatch(/CREATE TABLE (maintenance|repair|production|r_and_d)/i);
+    expect(sql).not.toMatch(/CREATE TABLE .*shot/i);
+  });
 });
