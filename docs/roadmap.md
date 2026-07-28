@@ -65,6 +65,14 @@ and a job workspace. Inventory receipt, shipping, payments, worker permissions,
 barcode scanning, and time tracking remain deferred.
 # Roadmap
 
+## Sprint 30 — Catalog Stabilization
+
+The catalog lifecycle is now controlled from `/control/products`: products are
+created as drafts, validated before publication, can be published/unpublished,
+duplicated, archived and restored without physical deletion. The public vehicle
+and product routes read the same canonical PostgreSQL records and automatically
+exclude draft and archived products.
+
 ## Current public-catalog milestone
 
 The LC100 vehicle page now links to database-backed commercial product pages. Single left/right physical variants use the embedded generic configurator. The next customer-catalog increment is component-scoped pair configuration with a server-authoritative shared-execution calculation; it must precede public ordering.

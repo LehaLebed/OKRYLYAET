@@ -1,0 +1,11 @@
+import { listCatalogCreationOptions } from '@okrylyaet/db/catalog-lifecycle';
+
+import { Button, Card, Field, Input, Select, Textarea } from '../../../../components/ui';
+import { createProduct } from '../[productId]/actions';
+
+export const dynamic = 'force-dynamic';
+
+export default async function NewProductPage() {
+  const options = await listCatalogCreationOptions();
+  return <main className="catalog-form"><header><p className="eyebrow">КАТАЛОГ · НОВЫЙ ТОВАР</p><h2>Создать товар</h2><p>Товар появится как черновик. Перед публикацией система проверит совместимость, сценарий, главное изображение, цену и SEO.</p></header><Card><form action={createProduct} className="catalog-form__grid"><Field label="Публичное название"><Input name="publicName" required /></Field><Field label="Slug для публичного URL"><Input name="slug" placeholder="front-lip-lc100" required /></Field><Field label="SKU физического варианта"><Input name="sku" placeholder="LC100-FRONT-LIP" required /></Field><Field label="Сторона"><Select defaultValue="none" name="side"><option value="none">Не зависит от стороны</option><option value="left">Левая</option><option value="right">Правая</option></Select></Field><Field label="Категория"><Select name="categoryId" required>{options.categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</Select></Field><Field label="Совместимый автомобиль"><Select name="vehicleBodyId" required>{options.vehicles.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</Select></Field><Field label="Склад для базовой цены"><Select name="warehouseId" required>{options.warehouses.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</Select></Field><Field label="Базовая цена, ₽"><Input min="1" name="priceRub" type="number" required /></Field><Field label="Ключ главного изображения"><Input name="heroObjectKey" placeholder="catalog/product/hero.jpg" required /></Field><Field label="Краткое описание"><Textarea name="shortDescription" required /></Field><Field label="SEO title"><Input name="seoTitle" required /></Field><Field label="SEO description"><Textarea name="seoDescription" required /></Field><div className="catalog-form__actions"><Button type="submit">Создать черновик</Button></div></form></Card></main>;
+}

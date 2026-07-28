@@ -1,6 +1,7 @@
 # Development catalog seed
 
-`pnpm db:seed` first seeds vehicle taxonomy, then safely upserts a development-only Toyota Land Cruiser 100 catalog foundation:
+`pnpm db:seed` first seeds vehicle taxonomy, then safely upserts one controlled
+Toyota Land Cruiser 100 catalog foundation for local lifecycle review:
 
 - front-fender category and one front-fender product;
 - left and right physical fender SKUs only;
@@ -10,7 +11,7 @@
 - Vladivostok standard development prices: 14,000 RUB left, 14,000 RUB right, 27,000 RUB pair;
 - sample loose standard stock, placeholder media key, and estimated packaging profiles.
 
-Running it again does not duplicate canonical taxonomy, SKUs, bundles, balances, active price/profile records, or option definitions. It does not represent final content, photography, claims, option amounts, or commercial prices.
+Running it again does not duplicate canonical taxonomy, SKUs, bundles, balances, active price/profile records, or option definitions. It does not represent final photography, claims, option amounts, or commercial prices.
 # LC100 controlled development catalog
 
 The seed provides three public commercial routes for review:

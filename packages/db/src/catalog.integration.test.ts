@@ -11,12 +11,14 @@ import {
   productFitment,
   productOption,
   productVariant,
+  productVariantMedia,
   sellableItem,
   stockItem,
   vehicleBody,
   vehicleModel,
   manufacturer,
   warehouse,
+  warehousePrice,
 } from './schema';
 import { seedCatalogFoundation, seedVehicleTaxonomy } from './seed/index';
 import { resolveSalesChannelExportRecord } from './catalog-read-model';
@@ -28,13 +30,20 @@ const suffix = `catalog-test-${Date.now()}`;
 describe.skipIf(!databaseAvailable)('canonical catalog PostgreSQL integration', () => {
   afterAll(async () => {
     const db = database();
-    await db.delete(inventoryBalance).where(sql`${inventoryBalance.stockItemId} IN (SELECT id FROM stock_item WHERE sku LIKE ${`${suffix}%`})`);
-    await db.delete(stockItem).where(sql`${stockItem.sku} like ${`${suffix}%`}`);
-    await db.delete(sellableItem).where(sql`${sellableItem.productVariantId} IN (SELECT id FROM product_variant WHERE sku LIKE ${`${suffix}%`})`);
-    await db.delete(productFitment).where(sql`${productFitment.productVariantId} IN (SELECT id FROM product_variant WHERE sku LIKE ${`${suffix}%`})`);
+    const variants = await db.select({ id: productVariant.id }).from(productVariant).where(sql`${productVariant.sku} LIKE ${`${suffix}%`}`);
+    for (const variant of variants) {
+      const sellables = await db.select({ id: sellableItem.id }).from(sellableItem).where(eq(sellableItem.productVariantId, variant.id));
+      const stocks = await db.select({ id: stockItem.id }).from(stockItem).where(eq(stockItem.productVariantId, variant.id));
+      for (const stock of stocks) await db.delete(inventoryBalance).where(eq(inventoryBalance.stockItemId, stock.id));
+      for (const sellable of sellables) await db.delete(warehousePrice).where(eq(warehousePrice.sellableItemId, sellable.id));
+      await db.delete(productVariantMedia).where(eq(productVariantMedia.productVariantId, variant.id));
+      await db.delete(productFitment).where(eq(productFitment.productVariantId, variant.id));
+      await db.delete(sellableItem).where(eq(sellableItem.productVariantId, variant.id));
+      await db.delete(stockItem).where(eq(stockItem.productVariantId, variant.id));
+    }
     await db.delete(bundleItem).where(sql`${bundleItem.bundleId} IN (SELECT id FROM bundle WHERE code LIKE ${`${suffix}%`})`);
     await db.delete(bundle).where(sql`${bundle.code} like ${`${suffix}%`}`);
-    await db.delete(productVariant).where(sql`${productVariant.sku} like ${`${suffix}%`}`);
+    await db.delete(productVariant).where(sql`${productVariant.sku} LIKE ${`${suffix}%`}`);
     await db.delete(product).where(sql`${product.internalName} like ${`${suffix}%`}`);
     await db.delete(productCategory).where(sql`${productCategory.code} like ${`${suffix}%`}`);
     await db.delete(warehouse).where(sql`${warehouse.code} like ${`${suffix}%`}`);

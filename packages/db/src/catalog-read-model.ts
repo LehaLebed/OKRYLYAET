@@ -50,7 +50,7 @@ export async function resolveVehicleProductPreviews(manufacturerSlug: string, mo
   const variantPreviews = await Promise.all(variants.filter((row) => row.publicSlug !== null).map(async (row) => {
     const [price, availability] = await Promise.all([resolvePriceDisplay(row.sellableId, targetWarehouse.id), resolveWarehouseAvailability(row.stockItemId, targetWarehouse.id)]);
     const inStock = availability.availableQuantity > 0;
-    return { title: `Переднее ${row.side === 'left' ? 'левое' : 'правое'} крыло`, publicSlug: row.publicSlug!, itemType: 'variant' as const, priceMinor: price?.amountMinor ?? null, availability: inStock ? 'in_stock' as const : row.madeToOrder ? 'made_to_order' as const : 'unavailable' as const, note: inStock ? 'Можно подготовить под комплектацию автомобиля.' : row.madeToOrder ? 'Изготовим после согласования конфигурации.' : 'Доступность уточним перед заказом.' };
+    return { title: row.title, publicSlug: row.publicSlug!, itemType: 'variant' as const, priceMinor: price?.amountMinor ?? null, availability: inStock ? 'in_stock' as const : row.madeToOrder ? 'made_to_order' as const : 'unavailable' as const, note: inStock ? 'Доступно для согласования комплектации.' : row.madeToOrder ? 'Изготовим после согласования конфигурации.' : 'Доступность уточним перед заказом.' };
   }));
   const bundleRows = await db.select({ id: bundle.id, name: bundle.name, sellableId: sellableItem.id, publicSlug: sellableItem.publicSlug })
     .from(bundle)

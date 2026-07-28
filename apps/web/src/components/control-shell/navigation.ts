@@ -22,6 +22,7 @@ export const controlNavigation: Array<ControlNavigationLink | ControlNavigationG
     links: [
       { href: '/control/catalog', label: 'Обзор каталога', glyph: '◇' },
       { href: '/control/products', label: 'Товары', glyph: '□' },
+      { href: '/control/products/new', label: 'Создать товар', glyph: '+' },
       { href: '/control/configuration-templates', label: 'Шаблоны конфигурации', glyph: '⌁' },
       { href: '/control/options', label: 'Опции подготовки', glyph: '⊹' },
     ],
@@ -82,6 +83,7 @@ export function controlRouteMeta(pathname: string): { breadcrumbs: ControlBreadc
   if (pathname === '/control/vehicles/aliases') return { title: 'Коды шасси', breadcrumbs: [{ label: 'Автомобили', href: '/control/vehicles' }, { label: 'Коды шасси' }] };
   if (/^\/control\/vehicles\/[^/]+$/.test(pathname)) return { title: 'Автомобиль', breadcrumbs: [{ label: 'Автомобили', href: '/control/vehicles' }, { label: 'Автомобиль' }] };
   if (pathname === '/control/products') return { title: 'Товары', breadcrumbs: [catalog, { label: 'Товары' }] };
+  if (pathname === '/control/products/new') return { title: 'Новый товар', breadcrumbs: [catalog, products, { label: 'Новый товар' }] };
   if (/^\/control\/products\/[^/]+\/configuration$/.test(pathname)) return { title: 'Конфигурация товара', breadcrumbs: [catalog, products, { label: 'Товар', href: pathname.replace(/\/configuration$/, '') }, { label: 'Конфигурация' }] };
   if (/^\/control\/products\/[^/]+$/.test(pathname)) return { title: 'Товар', breadcrumbs: [catalog, products, { label: 'Товар' }] };
   if (pathname === '/control/configuration-templates') return { title: 'Шаблоны конфигурации', breadcrumbs: [catalog, { label: 'Шаблоны конфигурации' }] };
