@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { resolveProductWorkspace } from '@okrylyaet/db/product-workspace';
 
 import { saveProductContent } from '../../app/control/products/[productId]/actions';
-import { Badge, Button, Card, EmptyState, Field, Input, ProductMediaFrame, Textarea } from '../ui';
+import { Badge, Button, Card, EmptyState, Form, FormField, FormGrid, FormSection, Input, ProductMediaFrame, StickyFormActions, Textarea } from '../ui';
 
 type Workspace = NonNullable<Awaited<ReturnType<typeof resolveProductWorkspace>>>;
 type Tab = 'overview' | 'content' | 'media' | 'configuration' | 'pricing' | 'production' | 'publishing';
@@ -74,7 +74,26 @@ function Overview({ availability, basePrice, workspace }: { availability: number
   return <div className="product-workspace__overview"><Card className="product-workspace__overview-primary"><p className="eyebrow">СОСТОЯНИЕ ТОВАРА</p><h3>{workspace.item.publicationStatus === 'published' ? 'Товар опубликован и доступен для проверки.' : 'Товар ещё не опубликован.'}</h3><p>Остаток: {availability > 0 ? `${availability} единицы доступны к продаже.` : 'готового остатка нет.'} Базовая цена: {basePrice === null ? 'не задана.' : money.format(basePrice / 100)}.</p></Card><div className="product-workspace__overview-list"><div><span>Варианты</span><strong>{workspace.variants.map((variant) => variant.side === 'left' ? 'Левое' : 'Правое').join(' · ')}</strong></div><div><span>Медиа</span><strong>{workspace.media.length ? `${workspace.media.length} назначено` : 'Не назначены'}</strong></div><div><span>Конфигурация</span><strong>{workspace.groups.length ? `${workspace.groups.length} группы` : 'Не собрана'}</strong></div><div><span>Последнее изменение</span><strong>{new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium' }).format(workspace.item.updatedAt)}</strong></div></div></div>;
 }
 
-function Content({ productId, workspace }: { productId: string; workspace: Workspace }) { return <form action={saveProductContent.bind(null, productId)} className="product-workspace__content"><div className="product-workspace__form-grid"><Field label="Полное название"><Input defaultValue={workspace.item.publicName} name="publicName" required /></Field><Field label="Краткое описание"><Textarea defaultValue={workspace.item.shortDescription ?? ''} name="shortDescription" /></Field><Field label="Описание для покупателя"><Textarea defaultValue={workspace.item.fullDescription ?? ''} name="fullDescription" /></Field><Field label="SEO title"><Input defaultValue={workspace.item.seoTitle ?? ''} name="seoTitle" /></Field><Field label="SEO description"><Textarea defaultValue={workspace.item.seoDescription ?? ''} name="seoDescription" /></Field><Field label="Текст о совместимости"><Textarea defaultValue={workspace.item.compatibilityText ?? ''} name="compatibilityText" /></Field><Field label="FAQ"><Textarea defaultValue={workspace.item.faqContent ?? ''} name="faqContent" /></Field></div><Button type="submit">Сохранить изменения</Button></form>; }
+function Content({ productId, workspace }: { productId: string; workspace: Workspace }) {
+  return <Form action={saveProductContent.bind(null, productId)} className="product-workspace__content">
+    <FormSection description="Эти тексты используются в рабочем пространстве и будущих публичных read models." title="Основная информация">
+      <FormGrid columns={2}>
+        <FormField id="publicName" label="Полное название" required><Input defaultValue={workspace.item.publicName} id="publicName" name="publicName" required /></FormField>
+        <FormField description="Для списков и коротких карточек." id="shortDescription" label="Краткое описание" optional><Textarea defaultValue={workspace.item.shortDescription ?? ''} id="shortDescription" name="shortDescription" /></FormField>
+      </FormGrid>
+      <FormField id="fullDescription" label="Описание для покупателя" optional><Textarea defaultValue={workspace.item.fullDescription ?? ''} id="fullDescription" name="fullDescription" /></FormField>
+      <FormField id="compatibilityText" label="Текст о совместимости" optional><Textarea defaultValue={workspace.item.compatibilityText ?? ''} id="compatibilityText" name="compatibilityText" /></FormField>
+    </FormSection>
+    <FormSection collapsible description="Метаданные страницы и ответы на частые вопросы." title="Поисковая выдача и справка">
+      <FormGrid columns={2}>
+        <FormField id="seoTitle" label="SEO title" optional><Input defaultValue={workspace.item.seoTitle ?? ''} id="seoTitle" name="seoTitle" /></FormField>
+        <FormField id="seoDescription" label="SEO description" optional><Textarea defaultValue={workspace.item.seoDescription ?? ''} id="seoDescription" name="seoDescription" /></FormField>
+      </FormGrid>
+      <FormField id="faqContent" label="FAQ" optional><Textarea defaultValue={workspace.item.faqContent ?? ''} id="faqContent" name="faqContent" /></FormField>
+    </FormSection>
+    <StickyFormActions cancel={<Button onClick={() => window.history.back()} type="button" variant="quiet">Отменить</Button>}><Button type="submit">Сохранить изменения</Button></StickyFormActions>
+  </Form>;
+}
 
 function Media({ workspace }: { workspace: Workspace }) { return <div className="product-workspace__media">{workspace.media.length ? <div className="product-workspace__asset-grid">{workspace.media.map((media, index) => <article className={`product-workspace__asset${index === 0 ? ' is-primary' : ''}`} key={`${media.id}-${media.role}-${index}`}><ProductMediaFrame alt={media.fileName ?? 'Медиа товара'} label={roleTitle[media.role] ?? media.role} mediaAvailable /><div className="product-workspace__asset-meta"><div><p>{roleTitle[media.role] ?? media.role}</p><small>{media.fileName ?? 'Файл без имени'}</small></div><Badge tone={index === 0 ? 'info' : 'neutral'}>{index === 0 ? 'Основное' : media.mediaType}</Badge></div></article>)}</div> : <EmptyState title="Медиа пока не назначены" description="Назначьте главное изображение товара, затем добавляйте фото результата и процесса." />}</div>; }
 

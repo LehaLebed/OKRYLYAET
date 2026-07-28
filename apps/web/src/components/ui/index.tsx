@@ -8,9 +8,11 @@ import type {
   TextareaHTMLAttributes,
 } from 'react';
 
+export { Form, FormGrid, FormSection, StickyFormActions } from './form';
+
 type ClassNameProps = { className?: string };
 
-function join(...names: Array<string | undefined | false>) {
+function join(...names: Array<string | undefined | false | null>) {
   return names.filter(Boolean).join(' ');
 }
 
@@ -44,15 +46,57 @@ export function SegmentedControl({ children, className }: { children: ReactNode;
 }
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement> & ClassNameProps) {
-  return <input className={join('ui-input', className)} {...props} />;
+  return <input className={join('ui-input', props['aria-invalid'] && 'is-invalid', props.readOnly && 'is-readonly', className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & ClassNameProps) {
-  return <textarea className={join('ui-textarea', className)} {...props} />;
+  return <textarea className={join('ui-textarea', props['aria-invalid'] && 'is-invalid', props.readOnly && 'is-readonly', className)} {...props} />;
 }
 
 export function Select({ children, className, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { children: ReactNode } & ClassNameProps) {
-  return <select className={join('ui-select', className)} {...props}>{children}</select>;
+  return <select className={join('ui-select', props['aria-invalid'] && 'is-invalid', className)} {...props}>{children}</select>;
+}
+
+export function NumberInput(props: InputHTMLAttributes<HTMLInputElement> & ClassNameProps) {
+  return <Input inputMode="decimal" min={props.min ?? 0} step={props.step ?? 'any'} type="number" {...props} />;
+}
+
+export function MoneyInput({ currency = '₽', ...props }: InputHTMLAttributes<HTMLInputElement> & ClassNameProps & { currency?: string }) {
+  return <span className="ui-money-input"><Input aria-label={props['aria-label'] ?? 'Сумма'} inputMode="numeric" min={props.min ?? 0} step={props.step ?? 1} type="number" {...props} /><span aria-hidden="true">{currency}</span></span>;
+}
+
+export function PhoneInput(props: InputHTMLAttributes<HTMLInputElement> & ClassNameProps) {
+  return <Input autoComplete={props.autoComplete ?? 'tel'} inputMode="tel" type="tel" {...props} />;
+}
+
+export function EmailInput(props: InputHTMLAttributes<HTMLInputElement> & ClassNameProps) {
+  return <Input autoComplete={props.autoComplete ?? 'email'} type="email" {...props} />;
+}
+
+export function UrlInput(props: InputHTMLAttributes<HTMLInputElement> & ClassNameProps) {
+  return <Input autoComplete={props.autoComplete ?? 'url'} type="url" {...props} />;
+}
+
+export function DatePicker(props: InputHTMLAttributes<HTMLInputElement> & ClassNameProps) {
+  return <Input type="date" {...props} />;
+}
+
+export function FilePicker({ className, ...props }: InputHTMLAttributes<HTMLInputElement> & ClassNameProps) {
+  return <input className={join('ui-file-picker', className)} type="file" {...props} />;
+}
+
+export function ImagePicker(props: InputHTMLAttributes<HTMLInputElement> & ClassNameProps) {
+  return <FilePicker accept={props.accept ?? 'image/*'} {...props} />;
+}
+
+/** Native multi-select is the accessible foundation until an async data source is needed. */
+export function MultiSelect({ children, className, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { children: ReactNode } & ClassNameProps) {
+  return <Select className={join('ui-multiselect', className)} multiple size={props.size ?? 5} {...props}>{children}</Select>;
+}
+
+/** Datalist-backed search is deliberately lightweight and can later gain async results. */
+export function SearchSelect({ className, listId, options, ...props }: InputHTMLAttributes<HTMLInputElement> & ClassNameProps & { listId: string; options: Array<{ label: string; value: string }> }) {
+  return <><Input className={className} list={listId} role="combobox" type="search" {...props} /><datalist id={listId}>{options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</datalist></>;
 }
 
 export function Checkbox({ label, className, ...props }: InputHTMLAttributes<HTMLInputElement> & ClassNameProps & { label: ReactNode }) {
@@ -63,8 +107,21 @@ export function Switch({ label, className, ...props }: InputHTMLAttributes<HTMLI
   return <label className={join('ui-switch', className)}><input type="checkbox" {...props} /><span aria-hidden="true" />{label}</label>;
 }
 
+export function RadioGroup({ defaultValue, label, name, options, value }: { defaultValue?: string; label?: string; name: string; options: Array<{ description?: string; disabled?: boolean; label: string; value: string }>; value?: string }) {
+  const controlled = value !== undefined;
+  return <fieldset className="ui-radio-group"><legend>{label}</legend><div>{options.map((option) => <label key={option.value}><input {...(controlled ? { checked: value === option.value } : { defaultChecked: defaultValue === option.value })} disabled={option.disabled} name={name} type="radio" value={option.value} /><span><strong>{option.label}</strong>{option.description ? <small>{option.description}</small> : null}</span></label>)}</div></fieldset>;
+}
+
 export function Field({ children, className, label }: { children: ReactNode; className?: string; label: string }) {
   return <label className={join('ui-field', className)}><span className="ui-field__label">{label}</span>{children}</label>;
+}
+
+export function RequiredMark() { return <span aria-label="Обязательное поле" className="ui-field__required">*</span>; }
+
+export function OptionalMark() { return <span className="ui-field__optional">Необязательно</span>; }
+
+export function FormLabel({ children, htmlFor, optional = false, required = false }: { children: ReactNode; htmlFor: string; optional?: boolean; required?: boolean }) {
+  return <label className="ui-field__label" htmlFor={htmlFor}>{children}{required ? <RequiredMark /> : null}{optional ? <OptionalMark /> : null}</label>;
 }
 
 export function FieldDescription({ children }: { children: ReactNode }) {
@@ -73,6 +130,16 @@ export function FieldDescription({ children }: { children: ReactNode }) {
 
 export function FieldError({ children }: { children: ReactNode }) {
   return <p className="ui-field__error" role="alert">{children}</p>;
+}
+
+export function FieldMessage({ children, tone = 'helper' }: { children: ReactNode; tone?: 'helper' | 'warning' | 'success' | 'error' }) {
+  return <p className={`ui-field__message ui-field__message--${tone}`} role={tone === 'error' ? 'alert' : undefined}>{children}</p>;
+}
+
+export function FormField({ children, className, description, error, id, label, optional = false, required = false, success, warning }: { children: ReactNode; className?: string; description?: ReactNode; error?: ReactNode; id: string; label: ReactNode; optional?: boolean; required?: boolean; success?: ReactNode; warning?: ReactNode }) {
+  const message = error ?? warning ?? success;
+  const messageTone = error ? 'error' : warning ? 'warning' : success ? 'success' : 'helper';
+  return <div className={join('ui-field', error ? 'has-error' : undefined, warning ? 'has-warning' : undefined, success ? 'has-success' : undefined, className)}><FormLabel htmlFor={id} optional={optional} required={required}>{label}</FormLabel>{description ? <FieldDescription>{description}</FieldDescription> : null}{children}{message ? <FieldMessage tone={messageTone}>{message}</FieldMessage> : null}</div>;
 }
 
 export function Card({ children, className, ...props }: HTMLAttributes<HTMLElement> & { children: ReactNode }) {

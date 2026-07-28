@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 
 import { auth, signIn } from '../../auth';
+import { Button, Form, Input } from '../../components/ui';
 import {
   developmentAuthEmail,
   isDevelopmentAuthEnabled,
@@ -38,11 +39,11 @@ export default async function SignInPage({
       <p className="eyebrow">ОКРЫЛЯЕТ · ВНУТРЕННЯЯ СИСТЕМА</p>
       <h1>Вход для сотрудников</h1>
       {developmentEnabled ? (
-        <form action={developmentSignIn} className="card auth-card">
-          <input name="callbackUrl" type="hidden" value={callbackUrl} />
+        <Form action={developmentSignIn} className="card auth-card" warnOnDiscard={false}>
+          <Input name="callbackUrl" type="hidden" value={callbackUrl} />
           <p>Локальный development-доступ настроен для {developmentAuthEmail()}.</p>
-          <button className="ui-button" type="submit">Продолжить как development user</button>
-        </form>
+          <Button type="submit">Продолжить как development user</Button>
+        </Form>
       ) : (
         <section className="card auth-card">
           <p>Вход через development provider недоступен в этом окружении.</p>
