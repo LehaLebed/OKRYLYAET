@@ -94,6 +94,30 @@ from multiplying products, variants, stock records, and molds.
 Create a new physical SKU only when a change creates a genuinely different
 manufactured item with its own stock identity.
 
+## Product Publication Lifecycle
+
+### Decision
+
+Canonical products are created as drafts, then deliberately published,
+unpublished, archived, restored, or duplicated from the Control Panel. Physical
+deletion is prohibited.
+
+### Reason
+
+The public website must consume the approved internal catalogue directly while
+preserving historical references and preventing unfinished records from being
+shown to customers.
+
+### Consequences
+
+- Draft and archived products never appear in public catalogue read models.
+- Publication requires verified vehicle fitment, a published configuration
+  scenario, hero media, active warehouse price, and the required public/SEO
+  metadata.
+- Archive retains the product and its audit history; restore returns it to draft
+  for review rather than silently republishing it.
+- Lifecycle commands are auditable and never create a second public catalogue.
+
 ## Left, Right, and Pair
 
 ### Decision

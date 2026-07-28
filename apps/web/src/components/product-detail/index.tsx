@@ -13,7 +13,7 @@ export function ProductDetailPage({ product }: { product: PublicProductPage }) {
   const config: ProductConfiguratorData | null = product.configurator && product.itemType !== 'bundle' ? {
     productName: product.title,
     sku: product.configurator.variant.sku,
-    side: product.side === 'pair' ? 'none' : product.side as 'left' | 'right',
+    side: product.side === 'left' || product.side === 'right' ? product.side : 'none',
     warehouseName: product.warehouseName,
     basePriceMinor: product.basePriceMinor,
     estimatedGrossWeightGrams: product.configurator.estimatedGrossWeightGrams,

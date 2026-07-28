@@ -11,7 +11,8 @@
     "./product-configurator-read-model": "./src/product-configurator-read-model.ts",
     "./product-option-read-model": "./src/product-option-read-model.ts",
     "./configuration-builder-read-model": "./src/configuration-builder-read-model.ts",
-    "./production-jobs": "./src/production-jobs.ts"
+    "./production-jobs": "./src/production-jobs.ts",
+    "./catalog-lifecycle": "./src/catalog-lifecycle.ts"
     ,"./production-commands": "./src/production-commands.ts"
   },
   "scripts": {

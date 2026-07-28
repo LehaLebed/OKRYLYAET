@@ -1,5 +1,7 @@
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 
+import { getPublicationReadiness } from './catalog-lifecycle';
+
 import { database } from './client';
 import { bundle, bundleItem, inventoryBalance, mediaAsset, mold, product, productConfigurationGroup, productConfigurationScenario, productOptionAssignment, productProductionOperation, productVariant, productVariantMedia, productVariantMold, productionOperation, sellableItem, stockItem, warehouse, warehousePrice } from './schema';
 
@@ -24,7 +26,7 @@ export async function resolveProductWorkspace(productId: string) {
     variantIds.length ? db.select({ name: mold.name, code: mold.code }).from(productVariantMold).innerJoin(mold, eq(productVariantMold.moldId, mold.id)).where(and(eq(productVariantMold.active, true), sql`${productVariantMold.productVariantId} IN (${sql.join(variantIds.map((id) => sql`${id}`), sql`, `)})`)) : Promise.resolve([]),
     db.select({ name: bundle.name, status: bundle.status }).from(bundle).innerJoin(bundleItem, eq(bundleItem.bundleId, bundle.id)).innerJoin(productVariant, eq(bundleItem.productVariantId, productVariant.id)).where(and(eq(productVariant.productId, productId), isNull(bundle.archivedAt))).groupBy(bundle.id),
   ]);
-  return { item, variants, prices, inventory: { onHand: inventory.reduce((sum, row) => sum + row.onHand, 0), reserved: inventory.reduce((sum, row) => sum + row.reserved, 0) }, groups, operations: operationRows, media: mediaRows, molds: moldRows, bundles };
+  return { item, variants, prices, inventory: { onHand: inventory.reduce((sum, row) => sum + row.onHand, 0), reserved: inventory.reduce((sum, row) => sum + row.reserved, 0) }, groups, operations: operationRows, media: mediaRows, molds: moldRows, bundles, readiness: await getPublicationReadiness(productId) };
 }
 
 export async function updateProductWorkspaceContent(productId: string, content: { publicName: string; shortDescription: string | null; fullDescription: string | null; seoTitle: string | null; seoDescription: string | null; compatibilityText: string | null; faqContent: string | null }) {
