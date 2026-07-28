@@ -1,12 +1,67 @@
 import type {
   ButtonHTMLAttributes,
   HTMLAttributes,
-  InputHTMLAttributes,
   ReactNode,
-  SelectHTMLAttributes,
   TableHTMLAttributes,
-  TextareaHTMLAttributes,
 } from 'react';
+
+export { Dialog } from './dialog';
+export {
+  ConfirmLeaveDialog,
+  Form,
+  FormGrid,
+  FormSection,
+  FormSubmitButton,
+  FormValidationSummary,
+  StickyFormActions,
+  ValidationSummary,
+  useFormContext,
+  type FormAction,
+  type FormActionResult,
+  type FormContextValue,
+  type FormServerErrorMapper,
+} from './form';
+export {
+  Checkbox,
+  DatePicker,
+  EmailInput,
+  FilePicker,
+  ImagePicker,
+  Input,
+  MoneyInput,
+  MultiSelect,
+  NumberInput,
+  PhoneInput,
+  RadioGroup,
+  SearchSelect,
+  Select,
+  Switch,
+  Textarea,
+  UrlInput,
+} from './form-controls';
+export {
+  FieldMessage,
+  FormField,
+  FormLabel,
+  OptionalMark,
+  RequiredMark,
+} from './form-field';
+export {
+  mapServerErrors,
+  type FormErrors,
+  type FormFieldErrors,
+  type FormValue,
+  type FormValues,
+} from './form-state';
+export {
+  NavigationGuardProvider,
+  useFormNavigationGuard,
+  useGuardedRouter,
+} from './navigation-guard';
+export type {
+  NavigationIntent,
+  NavigationOptions,
+} from './navigation-guard-state';
 
 type ClassNameProps = { className?: string };
 
@@ -41,26 +96,6 @@ export function ButtonGroup({ children, className }: { children: ReactNode; clas
 
 export function SegmentedControl({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={join('ui-segmented-control', className)} role="group">{children}</div>;
-}
-
-export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement> & ClassNameProps) {
-  return <input className={join('ui-input', className)} {...props} />;
-}
-
-export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & ClassNameProps) {
-  return <textarea className={join('ui-textarea', className)} {...props} />;
-}
-
-export function Select({ children, className, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { children: ReactNode } & ClassNameProps) {
-  return <select className={join('ui-select', className)} {...props}>{children}</select>;
-}
-
-export function Checkbox({ label, className, ...props }: InputHTMLAttributes<HTMLInputElement> & ClassNameProps & { label: ReactNode }) {
-  return <label className={join('ui-check-control', className)}><input type="checkbox" {...props} /><span aria-hidden="true" />{label}</label>;
-}
-
-export function Switch({ label, className, ...props }: InputHTMLAttributes<HTMLInputElement> & ClassNameProps & { label: ReactNode }) {
-  return <label className={join('ui-switch', className)}><input type="checkbox" {...props} /><span aria-hidden="true" />{label}</label>;
 }
 
 export function Field({ children, className, label }: { children: ReactNode; className?: string; label: string }) {
@@ -142,7 +177,7 @@ export function Alert({ children, tone = 'info' }: { children: ReactNode; tone?:
   return <div className={`ui-alert ui-alert--${tone}`} role="alert">{children}</div>;
 }
 
-export function ValidationSummary({ errors }: { errors: string[] }) {
+export function ConfigurationValidationSummary({ errors }: { errors: string[] }) {
   return errors.length ? <Alert tone="danger"><strong>Проверьте настройки</strong><ul>{errors.map((error) => <li key={error}>{error}</li>)}</ul></Alert> : <Alert tone="success">Конфигурация корректна.</Alert>;
 }
 
@@ -152,10 +187,6 @@ export function Tabs({ items }: { items: string[] }) {
 
 export function Breadcrumbs({ items }: { items: Array<{ label: string; href?: string }> }) {
   return <nav aria-label="Хлебные крошки" className="ui-breadcrumbs">{items.map((item, index) => <span key={`${item.label}-${index}`}>{item.href ? <a href={item.href}>{item.label}</a> : item.label}{index < items.length - 1 ? <span aria-hidden="true">/</span> : null}</span>)}</nav>;
-}
-
-export function Dialog({ children, className, labelledBy, onDismiss }: { children: ReactNode; className?: string; labelledBy: string; onDismiss: () => void }) {
-  return <div aria-labelledby={labelledBy} aria-modal="true" className="ui-dialog-backdrop" onMouseDown={(event) => { if (event.currentTarget === event.target) onDismiss(); }} role="dialog"><section className={`ui-dialog${className ? ` ${className}` : ''}`}>{children}</section></div>;
 }
 
 export function Timeline({ items }: { items: string[] }) {

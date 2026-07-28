@@ -21,6 +21,7 @@ import {
   Tabs,
   Textarea,
 } from '../../components/ui';
+import { FormArchitectureExample } from '../../components/ui/form-example';
 
 const swatches = [
   ['Страница', 'var(--color-page)', 'var(--color-text)'],
@@ -44,6 +45,8 @@ export default function DesignSystem() {
     <section className="ds-section"><h2>Типографика и отступы</h2><div className="ds-stack"><div style={{ fontSize: 'var(--text-display)', letterSpacing: '-.055em', lineHeight: '.98' }}>Детали, рассчитанные на годы.</div><div style={{ fontSize: 'var(--text-section-title)', fontWeight: 700 }}>Заголовок раздела</div><div style={{ fontSize: 'var(--text-card-title)', fontWeight: 700 }}>Заголовок карточки</div><p>Основной текст остаётся спокойным и удобным для чтения на любом экране.</p><small>Подпись, служебная информация или уточнение</small></div></section>
 
     <section className="ds-section"><h2>Действия и ввод</h2><div className="ds-stack"><ButtonGroup><Button>Сохранить</Button><Button variant="secondary">Отменить</Button><Button variant="quiet">Подробнее</Button></ButtonGroup><SegmentedControl><Button size="sm" variant="primary">Стандарт</Button><Button size="sm" variant="quiet">Усиленное</Button></SegmentedControl><div className="ds-grid"><Field label="Название"><Input placeholder="Например, левое крыло" /><FieldDescription>Короткое и понятное название.</FieldDescription></Field><Field label="Комментарий"><Textarea placeholder="Добавьте примечание" /></Field><Panel><Checkbox label="Показывать в каталоге" /><div style={{ height: 'var(--space-3)' }} /><Switch label="В наличии" /></Panel></div></div></section>
+
+    <section className="ds-section"><h2>Единая система форм</h2><p>FormContext синхронизирует значения, ошибки, dirty-состояние и действия без ручных boolean-флагов на отдельных полях.</p><FormArchitectureExample /></section>
 
     <section className="ds-section"><h2>Карточки, статусы и цена</h2><div className="ds-grid"><Card><ProductMediaFrame alt="Пример фотографии детали" label="Фотография детали" /><h3 style={{ marginTop: 'var(--space-4)' }}>Крыло переднее левое</h3><Badge tone="info">Левая сторона</Badge></Card><Card><PriceDisplay amount="14 000 ₽" label="Цена со склада" /><DefinitionList items={[{ term: 'Вес', value: '≈ 4,5 кг' }, { term: 'Срок', value: '5–7 дней' }]} /></Card><Card><div className="ui-row"><Badge tone="success">Готово</Badge><Badge tone="warning">Нужна проверка</Badge><Badge tone="danger">Ошибка</Badge></div><Alert tone="info">Статусы должны объяснять ситуацию, а не привлекать внимание без причины.</Alert></Card></div></section>
 
