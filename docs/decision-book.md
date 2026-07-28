@@ -8,6 +8,20 @@ Approved decisions are extended deliberately; they are never silently rewritten
 or contradicted. A later decision that changes an earlier one must name the
 superseded decision, explain why, and preserve its history.
 
+## Configuration authoring
+
+### Decision
+
+Configuration groups, reusable options, visibility, commercial effects and production-operation mappings are authored as product data in Control.
+
+### Reason
+
+The owner must be able to build a new configurable product without source-code or seed-file changes.
+
+### Consequences
+
+The public configurator is a generic renderer. Reusable options are not duplicated solely because they are used by several products. Product-specific wording and effects remain attached through assignments and revisions.
+
 ## Product Philosophy
 
 ### Decision
@@ -29,6 +43,31 @@ save time, reduce mistakes, improve quality, and preserve practical knowledge.
 ### Future notes
 
 Document a new workflow decision here before it becomes a cross-module rule.
+
+## Catalog Authorship
+
+### Decision
+
+Everything visible on the public website originates in the Control Panel. The
+public website is a read model of canonical published catalog data.
+
+### Reason
+
+The owner must be able to create, validate and publish catalog information
+without SQL, seed files or source-code changes.
+
+### Consequences
+
+- Control creates and changes canonical vehicles, products, configuration,
+  media associations, price revisions and publication states.
+- Public pages do not carry demo-only product definitions or repair missing
+  catalog facts.
+- A product stays invisible until its publication guard passes.
+
+### Future notes
+
+The object-storage upload adapter may change, but `media_asset` and its
+canonical associations must remain the source of truth.
 
 ## Public Vehicle Taxonomy
 
@@ -378,6 +417,24 @@ catalog, configuration, publishing, and future knowledge content.
   canonical vehicle body without merging distinct vehicle identities.
 - Toyota Land Cruiser 100, Toyota Land Cruiser 105, and Lexus LX470 remain
   distinct identities even when a product may fit more than one of them.
+
+## Customer Workspace and Internal Orders
+
+### Decision
+
+The customer is the entry point of the commercial workflow. A customer has durable contact and fulfillment preferences; an inquiry is a pre-order conversation; an internal order is a separate commercial record. Production and inventory stay independent modules linked to the order only through explicit reservations and production groups.
+
+### Reason
+
+Availability questions must not quietly become orders or production jobs. Staff need one calm workspace that explains customer context, the next action, and linked operational facts without duplicating their source of truth.
+
+### Consequences
+
+- Pickup requires only a phone number.
+- Regional transport-company fulfillment requires full recipient name, phone, city and transport company.
+- Compatible finished inventory is considered for reservation before production is suggested.
+- Production begins only when a payment condition is satisfied or an Owner makes an explicit manual decision.
+- Customer history is append-only; it records the business event rather than allowing silent timeline edits.
 
 ## Media and Publishing
 

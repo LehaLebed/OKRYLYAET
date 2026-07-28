@@ -20,10 +20,13 @@ export const controlNavigation: Array<ControlNavigationLink | ControlNavigationG
     label: 'Каталог',
     glyph: '◇',
     links: [
-      { href: '/control/catalog', label: 'Обзор каталога', glyph: '◇' },
+      { href: '/control/catalog', label: 'Catalog Builder', glyph: '◇' },
+      { href: '/control/vehicles', label: 'Автомобили', glyph: '⌘' },
       { href: '/control/products', label: 'Товары', glyph: '□' },
-      { href: '/control/configuration-templates', label: 'Шаблоны конфигурации', glyph: '⌁' },
-      { href: '/control/options', label: 'Опции подготовки', glyph: '⊹' },
+      { href: '/control/configurations', label: 'Конфигурации', glyph: '⌁' },
+      { href: '/control/prices', label: 'Цены', glyph: '₽' },
+      { href: '/control/media', label: 'Медиа', glyph: '◉' },
+      { href: '/control/publications', label: 'Публикации', glyph: '↗' },
     ],
   },
   {
@@ -57,6 +60,15 @@ export const controlNavigation: Array<ControlNavigationLink | ControlNavigationG
       { href: '/control/warehouses', label: 'Склады и цены', glyph: '▤' },
     ],
   },
+  {
+    id: 'customers',
+    label: 'Клиенты и заказы',
+    glyph: '◉',
+    links: [
+      { href: '/control/customers', label: 'Клиенты', glyph: '◉' },
+      { href: '/control/orders', label: 'Заказы', glyph: '□' },
+    ],
+  },
   { href: '/control/sales-channels', label: 'Публикация', glyph: '↗' },
 ];
 
@@ -74,6 +86,7 @@ export function controlRouteMeta(pathname: string): { breadcrumbs: ControlBreadc
 
   if (pathname === '/control') return { title: 'Сегодня', breadcrumbs: [{ label: 'Сегодня' }] };
   if (pathname === '/control/catalog') return { title: 'Каталог', breadcrumbs: [catalog] };
+  if (pathname === '/control/vehicles/new') return { title: 'Новый автомобиль', breadcrumbs: [catalog, { label: 'Автомобили', href: '/control/vehicles' }, { label: 'Новый автомобиль' }] };
   if (pathname === '/control/vehicles') return { title: 'Автомобили', breadcrumbs: [{ label: 'Автомобили' }] };
   if (pathname === '/control/vehicles/brands') return { title: 'Производители', breadcrumbs: [{ label: 'Автомобили', href: '/control/vehicles' }, { label: 'Производители' }] };
   if (pathname === '/control/vehicles/models') return { title: 'Модели', breadcrumbs: [{ label: 'Автомобили', href: '/control/vehicles' }, { label: 'Модели' }] };
@@ -82,9 +95,14 @@ export function controlRouteMeta(pathname: string): { breadcrumbs: ControlBreadc
   if (pathname === '/control/vehicles/aliases') return { title: 'Коды шасси', breadcrumbs: [{ label: 'Автомобили', href: '/control/vehicles' }, { label: 'Коды шасси' }] };
   if (/^\/control\/vehicles\/[^/]+$/.test(pathname)) return { title: 'Автомобиль', breadcrumbs: [{ label: 'Автомобили', href: '/control/vehicles' }, { label: 'Автомобиль' }] };
   if (pathname === '/control/products') return { title: 'Товары', breadcrumbs: [catalog, { label: 'Товары' }] };
+  if (pathname === '/control/products/new') return { title: 'Новый товар', breadcrumbs: [catalog, products, { label: 'Новый товар' }] };
   if (/^\/control\/products\/[^/]+\/configuration$/.test(pathname)) return { title: 'Конфигурация товара', breadcrumbs: [catalog, products, { label: 'Товар', href: pathname.replace(/\/configuration$/, '') }, { label: 'Конфигурация' }] };
   if (/^\/control\/products\/[^/]+$/.test(pathname)) return { title: 'Товар', breadcrumbs: [catalog, products, { label: 'Товар' }] };
   if (pathname === '/control/configuration-templates') return { title: 'Шаблоны конфигурации', breadcrumbs: [catalog, { label: 'Шаблоны конфигурации' }] };
+  if (pathname === '/control/configurations') return { title: 'Конфигурации', breadcrumbs: [catalog, { label: 'Конфигурации' }] };
+  if (pathname === '/control/prices') return { title: 'Цены', breadcrumbs: [catalog, { label: 'Цены' }] };
+  if (pathname === '/control/media') return { title: 'Медиа', breadcrumbs: [catalog, { label: 'Медиа' }] };
+  if (pathname === '/control/publications') return { title: 'Публикации', breadcrumbs: [catalog, { label: 'Публикации' }] };
   if (pathname === '/control/options') return { title: 'Опции подготовки', breadcrumbs: [catalog, { label: 'Опции подготовки' }] };
   if (/^\/control\/options\/[^/]+$/.test(pathname)) return { title: 'Опция подготовки', breadcrumbs: [catalog, { label: 'Опции подготовки', href: '/control/options' }, { label: 'Опция' }] };
   if (/^\/control\/production\/jobs\/[^/]+$/.test(pathname)) return { title: 'Производственное задание', breadcrumbs: [{ label: 'Производство', href: '/control/production' }, { label: 'Задание' }] };
@@ -92,6 +110,11 @@ export function controlRouteMeta(pathname: string): { breadcrumbs: ControlBreadc
   if (pathname === '/control/operations') return { title: 'Операции', breadcrumbs: [{ label: 'Производство' }, { label: 'Операции' }] };
   if (pathname === '/control/inventory') return { title: 'Остатки', breadcrumbs: [{ label: 'Склад' }, { label: 'Остатки' }] };
   if (pathname === '/control/warehouses') return { title: 'Склады и цены', breadcrumbs: [{ label: 'Склад' }, { label: 'Склады и цены' }] };
+  if (pathname === '/control/customers/new') return { title: 'Новый клиент', breadcrumbs: [{ label: 'Клиенты', href: '/control/customers' }, { label: 'Новый клиент' }] };
+  if (pathname === '/control/customers') return { title: 'Клиенты', breadcrumbs: [{ label: 'Клиенты' }] };
+  if (/^\/control\/customers\/[^/]+$/.test(pathname)) return { title: 'Клиент', breadcrumbs: [{ label: 'Клиенты', href: '/control/customers' }, { label: 'Карточка клиента' }] };
+  if (pathname === '/control/orders') return { title: 'Заказы', breadcrumbs: [{ label: 'Клиенты', href: '/control/customers' }, { label: 'Заказы' }] };
+  if (/^\/control\/orders\/[^/]+$/.test(pathname)) return { title: 'Заказ', breadcrumbs: [{ label: 'Клиенты', href: '/control/customers' }, { label: 'Заказы', href: '/control/orders' }, { label: 'Заказ' }] };
   if (pathname === '/control/sales-channels') return { title: 'Публикация', breadcrumbs: [{ label: 'Публикация' }] };
 
   return { title: 'Панель управления', breadcrumbs: [{ label: 'Панель управления' }] };

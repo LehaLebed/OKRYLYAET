@@ -12,6 +12,8 @@ export type OptionChoice = {
   shortExplanation?: string;
   detailedExplanation?: string;
   priceAdjustmentMinor?: number;
+  priceEffectType?: 'fixed_amount' | 'percentage' | 'none';
+  percentageBasisPoints?: number | null;
   weightAdjustmentGrams?: number;
   leadTimeAdjustmentDays?: number;
   productionTimeMinutes?: number;
@@ -120,7 +122,9 @@ export function calculateConfiguration(basePriceMinor: number, options: Configur
       const key = `${option.assignmentId}:${choice.id}`;
       if (option.chargeScope === 'per_bundle' && appliedPerBundle.has(key)) continue;
       if (option.chargeScope === 'per_bundle') appliedPerBundle.add(key);
-      const amountMinor = choice.priceAdjustmentMinor ?? 0;
+      const amountMinor = choice.priceEffectType === 'percentage'
+        ? Math.round(basePriceMinor * (choice.percentageBasisPoints ?? 0) / 10_000)
+        : choice.priceEffectType === 'none' ? 0 : choice.priceAdjustmentMinor ?? 0;
       optionAdjustmentMinor += amountMinor;
       weightAdjustmentGrams += choice.weightAdjustmentGrams ?? 0;
       leadTimeAdjustmentDays += choice.leadTimeAdjustmentDays ?? 0;

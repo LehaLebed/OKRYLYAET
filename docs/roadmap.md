@@ -1,5 +1,13 @@
 # Foundation and MVP Roadmap
 
+## Sprint 27 — Customer Workspace & Orders Foundation
+
+Introduces the canonical customer, inquiry and internal-order foundation with immutable customer timeline events and explicit links to existing inventory reservations and production groups. Payment collection, quotation conversion, shipment booking, automatic allocation and customer self-service remain intentionally deferred.
+
+## Sprint 26 — Configuration Studio
+
+Configuration Studio completes Control-side authoring for reusable configuration groups, options, commercial-effect revisions, applicability rules, production-operation mappings and a live public-renderer preview. It is additive and leaves public product identities unchanged.
+
 ## Phase 0 — Architecture foundation (current)
 
 Deliver and approve the architecture documents, domain glossary, data ownership model, and core business rules. No runtime implementation belongs in this phase.
@@ -68,3 +76,11 @@ barcode scanning, and time tracking remain deferred.
 ## Current public-catalog milestone
 
 The LC100 vehicle page now links to database-backed commercial product pages. Single left/right physical variants use the embedded generic configurator. The next customer-catalog increment is component-scoped pair configuration with a server-authoritative shared-execution calculation; it must precede public ordering.
+# Sprint 25 — Catalog Builder
+
+Catalog authoring has moved from development seed files into the Control Panel.
+The owner can create the canonical vehicle spine, create a draft product with a
+physical variant and fitment, register product media, revise warehouse price,
+assemble a first configuration scenario and publish only after server-side
+validation. The next catalog increment should add complete option/assignment
+editing and production S3 upload adapter support, not a second catalog model.
