@@ -1,7 +1,9 @@
 # Tooling maintenance lifecycle
 
 This sprint extends the Tooling registry with immutable maintenance and shot
-history. It does not create production, warehouse, write-off or R&D workflows.
+history. The later [product integration](tooling-product-integration.md) adds
+creation, activation, replacement and archive events to the same journal. None
+of these events creates production, warehouse, write-off or R&D workflows.
 
 ## Event model
 
@@ -15,6 +17,9 @@ history. It does not create production, warehouse, write-off or R&D workflows.
 - positive shot delta for counter changes;
 - authenticated recorder and idempotency key;
 - creation timestamp.
+
+Product-integration events may also reference a ProductVariant and replacement
+mold. Those fields remain empty for maintenance and shot-counter events.
 
 Events are append-only. They are ordered by event date and then by recording
 time. They are never updated or deleted.

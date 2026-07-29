@@ -81,4 +81,18 @@ describe('tracked SQL migrations', () => {
     expect(sql).not.toMatch(/CREATE TABLE (production|inventory|warehouse|r_and_d)/i);
     expect(sql).not.toMatch(/DELETE FROM mold/i);
   });
+  it('adds variant-level Tooling compatibility with one active version and lifecycle audit', () => {
+    const journal = readFileSync(resolve(migrationsDirectory, 'meta/_journal.json'), 'utf8');
+    const sql = migration('0011_tooling_product_integration.sql');
+    expect(journal).toContain('0011_tooling_product_integration');
+    expect(sql).toContain('CREATE UNIQUE INDEX product_variant_mold_one_active_uq');
+    expect(sql).toContain('WHERE active = true AND archived_at IS NULL');
+    expect(sql).toContain("event_type IN (");
+    expect(sql).toContain("'activated'");
+    expect(sql).toContain("'replaced'");
+    expect(sql).toContain("'archived'");
+    expect(sql).toContain("event_type = 'created'");
+    expect(sql).not.toMatch(/CREATE TABLE (production|order|inventory|warehouse|r_and_d)/i);
+    expect(sql).not.toMatch(/DELETE FROM (mold|product_variant_mold)/i);
+  });
 });

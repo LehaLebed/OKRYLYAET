@@ -69,6 +69,22 @@ export function ToolRegistry({
           <span>Ресурс менее 20%</span>
           <strong>{summary.lowResource}</strong>
         </Link>
+        <div className="ui-card tooling-dashboard__card">
+          <span>Активные матрицы</span>
+          <strong>{summary.activeTools}</strong>
+        </div>
+        <div className="ui-card tooling-dashboard__card">
+          <span>Неиспользуемые</span>
+          <strong>{summary.unused}</strong>
+        </div>
+        <Link className="ui-card tooling-dashboard__card" href="/control/tooling?status=archived">
+          <span>Архивные</span>
+          <strong>{summary.archived}</strong>
+        </Link>
+        <div className="ui-card tooling-dashboard__card">
+          <span>Изделия без активной матрицы</span>
+          <strong>{summary.productsWithoutActiveTool}</strong>
+        </div>
       </section>
 
       <Form className="tooling-filters" warnOnDiscard={false}>
@@ -110,6 +126,7 @@ export function ToolRegistry({
             <tr>
               <th>№</th>
               <th>Название</th>
+              <th>Версия</th>
               <th>Изделие</th>
               <th>Статус</th>
               <th>Съёмов</th>
@@ -127,6 +144,7 @@ export function ToolRegistry({
                     <Link href={`/control/tooling/${record.id}`}>{record.internalNumber}</Link>
                   </td>
                   <td>{record.name}</td>
+                  <td>v{record.version}</td>
                   <td>{record.productName}</td>
                   <td>
                     <div className="tooling-table__status">
@@ -134,6 +152,9 @@ export function ToolRegistry({
                         {toolStatusLabels[record.status]}
                       </Badge>
                       <Badge tone={toolHealthTone(health)}>{toolHealthLabels[health]}</Badge>
+                      <Badge tone={record.active ? 'success' : 'neutral'}>
+                        {record.active ? 'Активна' : 'Неактивна'}
+                      </Badge>
                     </div>
                   </td>
                   <td>{record.currentShots.toLocaleString('ru-RU')} / {record.maxShots.toLocaleString('ru-RU')}</td>

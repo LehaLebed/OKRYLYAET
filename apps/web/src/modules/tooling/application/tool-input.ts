@@ -6,6 +6,8 @@ import {
   type ActiveToolStatus,
 } from '../domain/tool';
 import type {
+  ToolActivationInput,
+  ToolLifecycleAudit,
   ToolMaintenanceInput,
   ToolShotIncrementInput,
   ToolWriteInput,
@@ -54,10 +56,6 @@ export const toolFormSchema = z.object({
   name: requiredText('Название', 240),
   nextServiceAtShots: optionalIntegerField('Следующее ТО', 0),
   notes: optionalText(8_000),
-  productId: z.preprocess(
-    (value) => (typeof value === 'string' ? value : ''),
-    z.string().uuid('Выберите изделие.'),
-  ),
   purchasePrice: z.preprocess(
     (value) => (value === '' || value === null ? null : value),
     z.coerce.number().min(0, 'Цена покупки не может быть отрицательной.').nullable(),
@@ -66,6 +64,7 @@ export const toolFormSchema = z.object({
   serviceInterval: optionalIntegerField('Интервал обслуживания', 1),
   status: z.enum(activeStatuses as [ActiveToolStatus, ...ActiveToolStatus[]]),
   storageLocation: optionalText(240),
+  variantIds: z.array(z.string().uuid('Выберите существующее изделие.')).max(50),
   version: integerField('Версия', 1),
 });
 
@@ -111,6 +110,12 @@ const shotIncrementFormSchema = z.object({
   ),
 });
 
+const activationFormSchema = z.object({
+  idempotencyKey: z.string().uuid(),
+  productVariantId: z.string().uuid(),
+  replacementToolId: z.string().uuid('Выберите матрицу.'),
+});
+
 function fieldErrors(error: z.ZodError) {
   return Object.fromEntries(
     Object.entries(error.flatten().fieldErrors).filter(
@@ -124,7 +129,10 @@ export function toolInputFromFormData(
 ):
   | { data: ToolWriteInput }
   | { fieldErrors: Record<string, string[]>; formError: string } {
-  const parsed = toolFormSchema.safeParse(Object.fromEntries(formData.entries()));
+  const parsed = toolFormSchema.safeParse({
+    ...Object.fromEntries(formData.entries()),
+    variantIds: formData.getAll('variantIds'),
+  });
   if (!parsed.success) {
     return {
       fieldErrors: fieldErrors(parsed.error),
@@ -140,6 +148,23 @@ export function toolInputFromFormData(
         purchasePrice === null ? null : Math.round(purchasePrice * 100),
     },
   };
+}
+
+export function toolActivationInputFromFormData(
+  formData: FormData,
+  productId: string,
+  audit: Omit<ToolLifecycleAudit, 'idempotencyKey'>,
+):
+  | { data: ToolActivationInput }
+  | { fieldErrors: Record<string, string[]>; formError: string } {
+  const parsed = activationFormSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) {
+    return {
+      fieldErrors: fieldErrors(parsed.error),
+      formError: 'Выберите матрицу для активации.',
+    };
+  }
+  return { data: { ...parsed.data, ...audit, productId } };
 }
 
 export function toolMaintenanceInputFromFormData(

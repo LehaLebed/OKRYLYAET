@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  toolActivationInputFromFormData,
   toolInputFromFormData,
   toolMaintenanceInputFromFormData,
   toolShotIncrementInputFromFormData,
@@ -17,7 +18,6 @@ function validFormData() {
     name: 'Матрица крыла',
     nextServiceAtShots: '250',
     notes: '',
-    productId: 'ecb98eb4-cdf5-441d-84a5-4b77664a9904',
     purchasePrice: '125000',
     purchasedAt: '',
     serviceInterval: '250',
@@ -29,6 +29,8 @@ function validFormData() {
   for (const [key, value] of Object.entries(entries)) {
     formData.set(key, value);
   }
+  formData.append('variantIds', 'ecb98eb4-cdf5-441d-84a5-4b77664a9904');
+  formData.append('variantIds', 'f3649e75-2d5b-4fb5-9fea-2f98efcb5398');
 
   return formData;
 }
@@ -41,6 +43,10 @@ describe('tool input boundary', () => {
         currentShots: 120,
         purchasePriceMinor: 12_500_000,
         status: 'draft',
+        variantIds: [
+          'ecb98eb4-cdf5-441d-84a5-4b77664a9904',
+          'f3649e75-2d5b-4fb5-9fea-2f98efcb5398',
+        ],
       },
     });
   });
@@ -88,5 +94,28 @@ describe('tool input boundary', () => {
         'owner@example.test',
       ),
     ).toHaveProperty('fieldErrors.quantity');
+  });
+
+  it('validates a product-scoped activation request', () => {
+    const formData = new FormData();
+    formData.set('idempotencyKey', 'e0283d19-e1c6-4d75-a948-659b8123c360');
+    formData.set('productVariantId', 'ecb98eb4-cdf5-441d-84a5-4b77664a9904');
+    formData.set('replacementToolId', 'f3649e75-2d5b-4fb5-9fea-2f98efcb5398');
+
+    expect(
+      toolActivationInputFromFormData(
+        formData,
+        '72cc8300-6fd9-43db-90d3-931b2a318e1d',
+        {
+          occurredOn: '2026-07-29',
+          recordedBySubject: 'owner@example.test',
+        },
+      ),
+    ).toMatchObject({
+      data: {
+        productId: '72cc8300-6fd9-43db-90d3-931b2a318e1d',
+        replacementToolId: 'f3649e75-2d5b-4fb5-9fea-2f98efcb5398',
+      },
+    });
   });
 });

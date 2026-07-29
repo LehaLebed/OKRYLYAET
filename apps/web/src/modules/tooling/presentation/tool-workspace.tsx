@@ -61,6 +61,9 @@ export function ToolWorkspace({
   const health = calculateToolHealth(record);
   const availability = toolUseAvailability({ health, status: record.status });
   const archived = record.status === 'archived';
+  const relatedProductNames = [
+    ...new Set(record.relatedVariants.map((variant) => variant.productName)),
+  ].join(', ');
   const serviceRemaining =
     record.nextServiceAtShots === null
       ? null
@@ -71,14 +74,14 @@ export function ToolWorkspace({
       <header className="tooling-workspace__header">
         <div>
           <p className="eyebrow">{record.internalNumber} · V{record.version}</p>
-          <h1>{record.name}</h1>
+          <h1>{record.name} · v{record.version}</h1>
           <div className="tooling-workspace__meta">
             <Badge tone={toolStatusTone(record.status)}>{toolStatusLabels[record.status]}</Badge>
             <Badge tone={toolHealthTone(health)}>{toolHealthLabels[health]}</Badge>
             <Badge tone={availability.available ? 'success' : 'danger'}>
               {availability.available ? 'Использование доступно' : 'Использование недоступно'}
             </Badge>
-            <span>{record.productName}</span>
+            <span>{relatedProductNames || 'Не связана с изделием'}</span>
             <span>Обновлено {dateFormatter.format(record.updatedAt)}</span>
           </div>
         </div>
@@ -193,9 +196,22 @@ export function ToolWorkspace({
                   <Badge tone={event.eventType === 'shot_increment' ? 'info' : 'neutral'}>
                     {event.eventType === 'shot_increment'
                       ? `+${event.shotDelta?.toLocaleString('ru-RU')}`
-                      : `${event.shotCountAtEvent.toLocaleString('ru-RU')} съёмов`}
+                      : event.variantSku ?? `${event.shotCountAtEvent.toLocaleString('ru-RU')} съёмов`}
                   </Badge>
                 </header>
+                {event.eventType === 'activated' ? (
+                  <p>
+                    Активирована для {event.productName} · {event.variantSku}.
+                    {event.relatedToolName ? ` Предыдущая матрица: ${event.relatedToolName}.` : ''}
+                  </p>
+                ) : null}
+                {event.eventType === 'replaced' ? (
+                  <p>
+                    Заменена для {event.productName} · {event.variantSku}
+                    {event.relatedToolName ? ` матрицей ${event.relatedToolName}.` : '.'}
+                  </p>
+                ) : null}
+                {event.eventType === 'archived' ? <p>Матрица перемещена в архив.</p> : null}
                 {event.performedBy ? <p><strong>Исполнитель:</strong> {event.performedBy}</p> : null}
                 {event.comment ? <p>{event.comment}</p> : null}
                 <small>
@@ -205,19 +221,6 @@ export function ToolWorkspace({
               </article>
             </li>
           ))}
-          <li>
-            <span aria-hidden="true" className="tooling-event-timeline__marker" />
-            <article>
-              <header>
-                <div>
-                  <time dateTime={record.createdAt.toISOString()}>
-                    {dateFormatter.format(record.createdAt)}
-                  </time>
-                  <h3>Матрица добавлена в реестр</h3>
-                </div>
-              </header>
-            </article>
-          </li>
         </ol>
       </Card>
 
@@ -238,14 +241,19 @@ export function ToolWorkspace({
         </Card>
         <Card>
           <p className="eyebrow">СВЯЗАННЫЕ ИЗДЕЛИЯ</p>
-          <h2>{record.productName}</h2>
-          <Link href={`/control/products/${record.productId}`}>Открыть изделие →</Link>
           {record.relatedVariants.length ? (
             <ul className="tooling-workspace__related">
               {record.relatedVariants.map((variant) => (
-                <li key={`${variant.sku}-${variant.side}`}>
-                  <strong>{variant.sku}</strong>
-                  <span>{variant.side ?? 'вариант не указан'}</span>
+                <li key={variant.variantId}>
+                  <div>
+                    <Link href={`/control/products/${variant.productId}`}>
+                      <strong>{variant.productName}</strong>
+                    </Link>
+                    <span>{variant.sku} · {variant.side ?? 'вариант не указан'}</span>
+                  </div>
+                  <Badge tone={variant.active ? 'success' : 'neutral'}>
+                    {variant.active ? 'Активна' : 'Неактивна'}
+                  </Badge>
                 </li>
               ))}
             </ul>

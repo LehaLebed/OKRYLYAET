@@ -25,7 +25,7 @@ Initial implementations store controlled values as `text` with named `CHECK` con
 | `assembly_status` | `draft`, `completed`, `cancelled` | Only completed assembly posts movements. |
 | `price_status` | `scheduled`, `active`, `expired`, `cancelled` | A price may be prepared before its validity starts. |
 | `mold_status` | `draft`, `production`, `maintenance`, `repair`, `retired`, `archived` | Tooling registry lifecycle. These values do not create production, maintenance or repair work. |
-| `mold_event_type` | `scheduled_maintenance`, `repair`, `polishing`, `cleaning`, `diagnostics`, `shot_increment` | Immutable Tooling service or counter event; it does not create production work. |
+| `mold_event_type` | `created`, `activated`, `replaced`, `archived`, `scheduled_maintenance`, `repair`, `polishing`, `cleaning`, `diagnostics`, `shot_increment` | Immutable Tooling lifecycle, service or counter event; it does not create production work. |
 | `material_type` | `vinyl_ester_resin`, `fiberglass`, `gelcoat`, `pigment`, `hardener`, `release_agent`, `adhesive`, `packaging`, `other` | Master/recipe classification; not raw-material stock. |
 | `capability_status` | `active`, `paused`, `retired` | Only active capability can be selected for production. |
 | `production_order_status` | `draft`, `approved`, `queued`, `in_progress`, `quality_check`, `completed`, `cancelled` | Stock shortage never creates any status automatically. Staff approval is required before `approved`. |

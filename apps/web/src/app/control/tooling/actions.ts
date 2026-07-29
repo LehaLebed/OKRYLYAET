@@ -13,6 +13,7 @@ import {
 } from '../../../modules/tooling';
 
 const toolIdSchema = z.string().uuid();
+const lifecycleIdempotencySchema = z.string().uuid();
 
 function isUniqueViolation(error: unknown) {
   return (
@@ -40,12 +41,32 @@ function todayInVladivostok() {
 export async function createToolAction(formData: FormData) {
   const parsed = toolInputFromFormData(formData);
   if (!('data' in parsed)) return parsed;
+  const subject = await authenticatedSubject();
+  const idempotencyKey = lifecycleIdempotencySchema.safeParse(
+    formData.get('lifecycleIdempotencyKey'),
+  );
+  if (!subject || !idempotencyKey.success) {
+    return { fieldErrors: {}, formError: 'Не удалось определить пользователя или запрос.' };
+  }
 
   try {
-    const created = await toolingRegistry.create(parsed.data);
+    const created = await toolingRegistry.create(parsed.data, {
+      idempotencyKey: idempotencyKey.data,
+      occurredOn: todayInVladivostok(),
+      recordedBySubject: subject,
+    });
     revalidatePath('/control/tooling');
     redirect(`/control/tooling/${created.id}`);
   } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === 'One or more product variants are unavailable.'
+    ) {
+      return {
+        fieldErrors: { variantIds: ['Одно из выбранных изделий больше недоступно.'] },
+        formError: 'Обновите список связанных изделий.',
+      };
+    }
     if (isUniqueViolation(error)) {
       return {
         fieldErrors: {
@@ -78,6 +99,26 @@ export async function updateToolAction(toolId: string, formData: FormData) {
     revalidatePath(`/control/tooling/${id.data}`);
     return { success: true };
   } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === 'Active product compatibility cannot be removed.'
+    ) {
+      return {
+        fieldErrors: {
+          variantIds: ['Сначала замените активную матрицу для этого изделия.'],
+        },
+        formError: 'Активную связь нельзя удалить напрямую.',
+      };
+    }
+    if (
+      error instanceof Error &&
+      error.message === 'One or more product variants are unavailable.'
+    ) {
+      return {
+        fieldErrors: { variantIds: ['Одно из выбранных изделий больше недоступно.'] },
+        formError: 'Обновите список связанных изделий.',
+      };
+    }
     if (isUniqueViolation(error)) {
       return {
         fieldErrors: {
@@ -89,9 +130,20 @@ export async function updateToolAction(toolId: string, formData: FormData) {
   }
 }
 
-export async function archiveToolAction(toolId: string, _formData: FormData) {
+export async function archiveToolAction(
+  toolId: string,
+  idempotencyKey: string,
+  _formData: FormData,
+) {
   const id = toolIdSchema.parse(toolId);
-  await toolingRegistry.archive(id);
+  const requestId = lifecycleIdempotencySchema.parse(idempotencyKey);
+  const subject = await authenticatedSubject();
+  if (!subject) return;
+  await toolingRegistry.archive(id, {
+    idempotencyKey: requestId,
+    occurredOn: todayInVladivostok(),
+    recordedBySubject: subject,
+  });
   revalidatePath('/control/tooling');
   revalidatePath(`/control/tooling/${id}`);
   redirect('/control/tooling');

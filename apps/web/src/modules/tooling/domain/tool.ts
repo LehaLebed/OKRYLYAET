@@ -25,13 +25,23 @@ export const toolMaintenanceTypeValues = [
 ] as const;
 
 export type ToolMaintenanceType = (typeof toolMaintenanceTypeValues)[number];
-export type ToolLifecycleEventType = ToolMaintenanceType | 'shot_increment';
+export type ToolLifecycleEventType =
+  | ToolMaintenanceType
+  | 'shot_increment'
+  | 'created'
+  | 'activated'
+  | 'replaced'
+  | 'archived';
 
 export const toolLifecycleEventLabels: Record<ToolLifecycleEventType, string> = {
+  activated: 'Активация',
+  archived: 'Архивация',
   cleaning: 'Очистка',
+  created: 'Создание',
   diagnostics: 'Диагностика',
   polishing: 'Полировка',
   repair: 'Ремонт',
+  replaced: 'Замена',
   scheduled_maintenance: 'Плановое ТО',
   shot_increment: 'Съёмы',
 };
@@ -127,6 +137,22 @@ export function toolUseAvailability({
     return { available: false, reason: 'Паспортный ресурс матрицы исчерпан.' };
   }
   return { available: true, reason: null };
+}
+
+export function toolActivationAvailability(status: ToolStatus) {
+  if (status === 'archived') {
+    return { available: false, reason: 'Архивную матрицу нельзя активировать.' };
+  }
+  if (status === 'repair') {
+    return { available: false, reason: 'Матрицу в ремонте нельзя активировать.' };
+  }
+  return { available: true, reason: null };
+}
+
+export function toolVariantSideLabel(side: string) {
+  if (side === 'left') return 'Левое';
+  if (side === 'right') return 'Правое';
+  return 'Без стороны';
 }
 
 export function nextServiceLabel(currentShots: number, nextServiceAtShots: number | null) {

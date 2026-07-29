@@ -617,7 +617,11 @@ export const tool = pgTable('mold', {
   internalNumber: text('internal_number').notNull(),
   name: text('name').notNull(),
   status: text('status').notNull().default('draft'),
-  productId: uuid('product_id').notNull().references(() => product.id, { onDelete: 'restrict' }),
+  /**
+   * Compatibility bridge retained for records created before variant-level
+   * Tooling integration. product_variant_mold is the canonical relationship.
+   */
+  productId: uuid('product_id').references(() => product.id, { onDelete: 'restrict' }),
   version: integer('version').notNull().default(1),
   storageLocation: text('storage_location'),
   manufacturer: text('manufacturer'),
@@ -653,6 +657,8 @@ export const mold = tool;
 export const toolLifecycleEvent = pgTable('mold_lifecycle_event', {
   id: uuid('id').primaryKey().defaultRandom(),
   toolId: uuid('mold_id').notNull().references(() => tool.id, { onDelete: 'restrict' }),
+  productVariantId: uuid('product_variant_id').references(() => productVariant.id, { onDelete: 'restrict' }),
+  relatedToolId: uuid('related_mold_id').references(() => tool.id, { onDelete: 'restrict' }),
   eventType: text('event_type').notNull(),
   occurredOn: date('occurred_on').notNull(),
   performedBy: text('performed_by'),
@@ -665,22 +671,44 @@ export const toolLifecycleEvent = pgTable('mold_lifecycle_event', {
 }, (table) => [
   uniqueIndex('mold_lifecycle_event_idempotency_uq').on(table.toolId, table.idempotencyKey),
   index('mold_lifecycle_event_timeline_idx').on(table.toolId, table.occurredOn.desc(), table.createdAt.desc()),
-  check('mold_lifecycle_event_type_check', sql`${table.eventType} IN ('scheduled_maintenance','repair','polishing','cleaning','diagnostics','shot_increment')`),
+  check('mold_lifecycle_event_type_check', sql`${table.eventType} IN ('created','activated','replaced','archived','scheduled_maintenance','repair','polishing','cleaning','diagnostics','shot_increment')`),
   check('mold_lifecycle_event_shot_count_nonnegative', sql`${table.shotCountAtEvent} >= 0`),
   check('mold_lifecycle_event_shape_check', sql`(
     (${table.eventType} = 'shot_increment' AND ${table.shotDelta} > 0)
     OR
-    (${table.eventType} <> 'shot_increment' AND ${table.shotDelta} IS NULL AND length(btrim(${table.performedBy})) > 0)
+    (${table.eventType} IN ('scheduled_maintenance','repair','polishing','cleaning','diagnostics') AND ${table.shotDelta} IS NULL AND length(btrim(${table.performedBy})) > 0)
+    OR
+    (${table.eventType} IN ('created','archived') AND ${table.shotDelta} IS NULL)
+    OR
+    (${table.eventType} = 'activated' AND ${table.shotDelta} IS NULL AND ${table.productVariantId} IS NOT NULL)
+    OR
+    (${table.eventType} = 'replaced' AND ${table.shotDelta} IS NULL AND ${table.productVariantId} IS NOT NULL AND ${table.relatedToolId} IS NOT NULL)
   )`),
 ]);
 
 export const productVariantMold = pgTable('product_variant_mold', {
   productVariantId: uuid('product_variant_id').notNull().references(() => productVariant.id, { onDelete: 'restrict' }),
   moldId: uuid('mold_id').notNull().references(() => tool.id, { onDelete: 'restrict' }),
-  active: boolean('active').notNull().default(true),
+  active: boolean('active').notNull().default(false),
+  activatedAt: timestamp('activated_at', { withTimezone: true }),
+  inactivatedAt: timestamp('inactivated_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   archivedAt: timestamp('archived_at', { withTimezone: true }),
-}, (table) => [uniqueIndex('product_variant_mold_uq').on(table.productVariantId, table.moldId)]);
+}, (table) => [
+  uniqueIndex('product_variant_mold_uq').on(table.productVariantId, table.moldId),
+  uniqueIndex('product_variant_mold_one_active_uq')
+    .on(table.productVariantId)
+    .where(sql`${table.active} = true AND ${table.archivedAt} IS NULL`),
+  check('product_variant_mold_active_shape_check', sql`
+    ${table.active} = false
+    OR (
+      ${table.activatedAt} IS NOT NULL
+      AND ${table.inactivatedAt} IS NULL
+      AND ${table.archivedAt} IS NULL
+    )
+  `),
+]);
 
 export const productOption = pgTable('product_option', {
   id: uuid('id').primaryKey().defaultRandom(),

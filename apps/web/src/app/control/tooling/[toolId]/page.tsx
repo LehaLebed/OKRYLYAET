@@ -32,7 +32,7 @@ export default async function ToolPage({
 
   return (
     <ToolWorkspace
-      archiveAction={archiveToolAction.bind(null, toolId)}
+      archiveAction={archiveToolAction.bind(null, toolId, crypto.randomUUID())}
       maintenanceAction={addToolMaintenanceAction.bind(null, toolId)}
       maintenanceIdempotencyKey={crypto.randomUUID()}
       products={products}

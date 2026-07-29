@@ -3,6 +3,7 @@
 import Link from 'next/link';
 
 import {
+  Checkbox,
   DatePicker,
   Form,
   FormGrid,
@@ -20,10 +21,12 @@ import type { ToolProduct, ToolRecord } from '../application/tooling';
 import {
   toolStatusLabels,
   toolStatusValues,
+  toolVariantSideLabel,
 } from '../domain/tool';
 
 type ToolFormProps = {
   action: FormAction;
+  lifecycleIdempotencyKey?: string;
   products: ToolProduct[];
   record?: ToolRecord;
   readonly?: boolean;
@@ -35,9 +38,18 @@ const dateValue = (value: string | null | undefined) => value ?? '';
 const moneyValue = (minor: number | null | undefined) =>
   minor === null || minor === undefined ? '' : String(minor / 100);
 
-export function ToolForm({ action, products, readonly = false, record }: ToolFormProps) {
+export function ToolForm({
+  action,
+  lifecycleIdempotencyKey,
+  products,
+  readonly = false,
+  record,
+}: ToolFormProps) {
   return (
     <Form action={action} className="tooling-form" readonly={readonly} warnOnDiscard={!readonly}>
+      {lifecycleIdempotencyKey ? (
+        <input name="lifecycleIdempotencyKey" type="hidden" value={lifecycleIdempotencyKey} />
+      ) : null}
       <FormSection
         description="Идентификация и текущее состояние матрицы в реестре."
         title="Основная информация"
@@ -58,20 +70,6 @@ export function ToolForm({ action, products, readonly = false, record }: ToolFor
           </FormField>
           <FormField id="tool-name" label="Название" name="name" required>
             <Input defaultValue={record?.name} name="name" required />
-          </FormField>
-          <FormField
-            description="Изделие, для которого используется матрица."
-            id="tool-productId"
-            label="Изделие"
-            name="productId"
-            required
-          >
-            <Select defaultValue={record?.productId ?? ''} name="productId" required>
-              <option disabled value="">Выберите изделие</option>
-              {products.map((product) => (
-                <option key={product.id} value={product.id}>{product.name}</option>
-              ))}
-            </Select>
           </FormField>
           <FormField id="tool-status" label="Статус" name="status" required>
             <Select defaultValue={record?.status ?? 'draft'} name="status" required>
@@ -125,6 +123,32 @@ export function ToolForm({ action, products, readonly = false, record }: ToolFor
             />
           </FormField>
         </FormGrid>
+        <FormField
+          description="Физические варианты изделий, которые можно выпускать с этой матрицей. Активная матрица переключается в карточке изделия."
+          id="tool-variantIds"
+          label="Связанные изделия"
+          name="variantIds"
+          optional
+        >
+          <div className="tooling-compatibility-options">
+            {products.map((product) => (
+              <fieldset key={product.id}>
+                <legend>{product.name}</legend>
+                {product.variants.map((variant) => (
+                  <Checkbox
+                    defaultChecked={record?.relatedVariants.some(
+                      (related) => related.variantId === variant.id,
+                    )}
+                    key={variant.id}
+                    label={`${toolVariantSideLabel(variant.side)} · ${variant.sku}`}
+                    name="variantIds"
+                    value={variant.id}
+                  />
+                ))}
+              </fieldset>
+            ))}
+          </div>
+        </FormField>
       </FormSection>
 
       <FormSection

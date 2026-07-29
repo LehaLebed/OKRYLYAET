@@ -53,7 +53,8 @@ The price module may give the bundle a discounted price. If a warehouse stores t
 | inventory_balance | Current projected on-hand/reserved/available quantities for fast reads. |
 | inventory_reservation | Time-bounded claim on available physical units. |
 | mold / tool | A physical manufacturing mold and its registry/resource master data. |
-| mold_lifecycle_event | Immutable Tooling maintenance and shot-counter history; not a production or R&D event. |
+| product_variant_mold | Many-to-many Tooling compatibility and the single active mold version for one physical ProductVariant; not production authorization. |
+| mold_lifecycle_event | Immutable Tooling creation, activation, replacement, archive, maintenance and shot-counter history; not a production or R&D event. |
 | production_capability | Links a variant to a capable mold and production policy. |
 | production_order | Request to manufacture a quantity of a physical variant. |
 | customer | Customer business profile; may exist without a login. |
