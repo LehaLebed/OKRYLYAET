@@ -297,6 +297,15 @@ The original draft terms `vehicle_generation` and `vehicle_configuration` below 
 - **Constraints/indexes:** unique `order_number`; quantity `> 0`; production-status check; capability/mold/variant consistency and production-warehouse type/city enforced by deferred trigger; status-time consistency (`approved` onward requires approval data); indexes `(status, planned_ready_date)`, `(product_variant_id, status)`, `(mold_id, status)`, `(source_order_item_allocation_id)`.
 - **Deletion/audit:** S; no automatic creation from shortage. Draft can cancel; approved/completed records are retained permanently.
 
+### `production_job` *(implemented execution foundation)*
+
+- **Purpose:** execution-only record for manufacturing a quantity of one physical ProductVariant with its currently active serviceable mold. It is intentionally separate from the future planning/approval `production_order` contract above.
+- **Columns:** `id uuid NN`; `internal_number text NN`; `status text NN`; `product_variant_id uuid NN`; `mold_id uuid NN`; `quantity integer NN`; `completed_quantity integer NN`; `rejected_quantity integer NN`; `started_at timestamptz N`; `completed_at timestamptz N`; `notes text N`; `created_at timestamptz NN`; `updated_at timestamptz NN`.
+- **PK/FKs:** PK `id`; FKs to ProductVariant and mold restrict.
+- **Constraints/indexes:** unique internal number; controlled execution status; positive quantity; nonnegative result quantities whose sum cannot exceed quantity; completion timestamp iff completed; indexes `(status, created_at DESC)` and `(product_variant_id, created_at DESC)`. An insert/update trigger requires the selected mold to be the active compatibility link, not archived or in repair, and not due for service.
+- **Side effects:** status changes set execution timestamps only. This foundation does not update mold shots, stock, orders, planning or materials.
+- **Deletion/audit:** S; jobs are retained and cancelled instead of being deleted.
+
 ## Customer, demand, and order tables
 
 ### `customer`

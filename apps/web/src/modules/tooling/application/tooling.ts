@@ -4,9 +4,11 @@ import {
   archiveTool,
   createTool,
   incrementToolShots,
+  listProductionToolSelections,
   listToolProducts,
   listTools,
   resolveProductTooling,
+  resolveProductionToolSelection,
   resolveTool,
   restoreTool,
   toolDashboardSummary,
@@ -27,8 +29,10 @@ export const toolingRegistry = {
   create: createTool,
   incrementShots: incrementToolShots,
   list: listTools,
+  listProductionSelections: listProductionToolSelections,
   listProducts: listToolProducts,
   resolveProduct: resolveProductTooling,
+  resolveProductionSelection: resolveProductionToolSelection,
   resolve: resolveTool,
   restore: restoreTool,
   summary: toolDashboardSummary,
@@ -49,3 +53,6 @@ export type ToolProduct = Awaited<ReturnType<typeof listToolProducts>>[number];
 export type ToolRecord = NonNullable<Awaited<ReturnType<typeof resolveTool>>>;
 export type ToolDashboardSummary = Awaited<ReturnType<typeof toolDashboardSummary>>;
 export type ProductToolingCompatibility = Awaited<ReturnType<typeof resolveProductTooling>>;
+export type ProductionToolSelection = Awaited<
+  ReturnType<typeof listProductionToolSelections>
+>[number];

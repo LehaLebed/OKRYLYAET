@@ -95,4 +95,14 @@ describe('tracked SQL migrations', () => {
     expect(sql).not.toMatch(/CREATE TABLE (production|order|inventory|warehouse|r_and_d)/i);
     expect(sql).not.toMatch(/DELETE FROM (mold|product_variant_mold)/i);
   });
+  it('adds Production execution without planning, stock or Tooling counter effects', () => {
+    const journal = readFileSync(resolve(migrationsDirectory, 'meta/_journal.json'), 'utf8');
+    const sql = migration('0012_production_foundation.sql');
+    expect(journal).toContain('0012_production_foundation');
+    expect(sql).toContain('CREATE TABLE production_job');
+    expect(sql).toContain('production_job_tool_eligible');
+    expect(sql).toContain("status IN ('draft','ready','in_progress','paused','completed','cancelled')");
+    expect(sql).not.toMatch(/CREATE TABLE (production_order|inventory|warehouse|material)/i);
+    expect(sql).not.toMatch(/UPDATE mold SET current_shots/i);
+  });
 });

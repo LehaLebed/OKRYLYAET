@@ -44,6 +44,7 @@ export const controlNavigation: Array<ControlNavigationLink | ControlNavigationG
     label: 'Производство',
     glyph: '▧',
     links: [
+      { href: '/control/production', label: 'Задания', glyph: '▶' },
       { href: '/control/operations', label: 'Операции', glyph: '▧' },
     ],
   },
@@ -88,6 +89,9 @@ export function controlRouteMeta(pathname: string): { breadcrumbs: ControlBreadc
   if (pathname === '/control/options') return { title: 'Опции подготовки', breadcrumbs: [catalog, { label: 'Опции подготовки' }] };
   if (/^\/control\/options\/[^/]+$/.test(pathname)) return { title: 'Опция подготовки', breadcrumbs: [catalog, { label: 'Опции подготовки', href: '/control/options' }, { label: 'Опция' }] };
   if (pathname === '/control/operations') return { title: 'Операции', breadcrumbs: [{ label: 'Производство' }, { label: 'Операции' }] };
+  if (pathname === '/control/production') return { title: 'Производственные задания', breadcrumbs: [{ label: 'Производство' }, { label: 'Задания' }] };
+  if (pathname === '/control/production/new') return { title: 'Новое производственное задание', breadcrumbs: [{ label: 'Производство' }, { label: 'Задания', href: '/control/production' }, { label: 'Новое задание' }] };
+  if (/^\/control\/production\/[^/]+$/.test(pathname)) return { title: 'Производственное задание', breadcrumbs: [{ label: 'Производство' }, { label: 'Задания', href: '/control/production' }, { label: 'Задание' }] };
   if (pathname === '/control/tooling') return { title: 'Матрицы', breadcrumbs: [{ label: 'Матрицы' }] };
   if (pathname === '/control/tooling/new') return { title: 'Новая матрица', breadcrumbs: [{ label: 'Матрицы', href: '/control/tooling' }, { label: 'Новая матрица' }] };
   if (/^\/control\/tooling\/[^/]+$/.test(pathname)) return { title: 'Матрица', breadcrumbs: [{ label: 'Матрицы', href: '/control/tooling' }, { label: 'Матрица' }] };

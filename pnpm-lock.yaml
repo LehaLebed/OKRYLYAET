@@ -71,6 +71,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@okrylyaet/domain':
+        specifier: workspace:*
+        version: link:../domain
       dotenv:
         specifier: ^16.6.1
         version: 16.6.1

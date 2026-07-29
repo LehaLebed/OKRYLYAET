@@ -14,10 +14,12 @@ import {
 import { vehicleTaxonomySeed } from './vehicle-taxonomy';
 import { seedCatalogFoundation } from './catalog';
 import { seedToolingFoundation } from './tooling';
+import { seedProductionFoundation } from './production';
 import { seedVehicleDetails } from './vehicle-details';
 
 export { seedCatalogFoundation } from './catalog';
 export { seedToolingFoundation } from './tooling';
+export { seedProductionFoundation } from './production';
 
 config({ path: resolve(process.cwd(), '../../.env.local') });
 
@@ -118,7 +120,8 @@ if (process.argv[1]?.includes('src/seed/index.ts')) {
     await seedVehicleDetails();
     await seedCatalogFoundation();
     await seedToolingFoundation();
-    console.log(`Seeded ${vehicleTaxonomySeed.length} vehicle model groups, the LC100 development catalog and 3 tooling records without duplicates.`);
+    await seedProductionFoundation();
+    console.log(`Seeded ${vehicleTaxonomySeed.length} vehicle model groups, the LC100 development catalog, 3 tooling records and 3 production jobs without duplicates.`);
   } finally {
     await closeDatabase();
   }
