@@ -8,6 +8,7 @@ export {
 export {
   toolingRegistry,
   type ProductToolingCompatibility,
+  type ProductionToolSelection,
   type ToolActivationInput,
   type ToolAttentionFilter,
   type ToolDashboardSummary,

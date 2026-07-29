@@ -76,6 +76,13 @@ excludes production, warehouse, automatic write-off and R&D workflows. See the
 ProductVariant compatibility, mold versions and active replacement are
 documented in [Tooling product integration](docs/development/tooling-product-integration.md).
 
+## Production execution
+
+`/control/production` manages execution-only production jobs for a physical
+ProductVariant and its active serviceable mold. The status lifecycle, module
+boundaries and explicitly excluded side effects are documented in
+[Production execution foundation](docs/architecture/production-execution.md).
+
 ## Read first
 
 1. [Architecture overview](docs/architecture/overview.md)

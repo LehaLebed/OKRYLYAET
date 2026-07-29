@@ -710,6 +710,36 @@ export const productVariantMold = pgTable('product_variant_mold', {
   `),
 ]);
 
+/**
+ * Production execution aggregate. Planning, orders, stock movements and
+ * per-operation events intentionally stay outside this foundation.
+ */
+export const productionJob = pgTable('production_job', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  internalNumber: text('internal_number').notNull(),
+  status: text('status').notNull().default('draft'),
+  productVariantId: uuid('product_variant_id').notNull().references(() => productVariant.id, { onDelete: 'restrict' }),
+  toolId: uuid('mold_id').notNull().references(() => tool.id, { onDelete: 'restrict' }),
+  quantity: integer('quantity').notNull(),
+  completedQuantity: integer('completed_quantity').notNull().default(0),
+  rejectedQuantity: integer('rejected_quantity').notNull().default(0),
+  startedAt: timestamp('started_at', { withTimezone: true }),
+  completedAt: timestamp('completed_at', { withTimezone: true }),
+  notes: text('notes'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex('production_job_internal_number_uq').on(table.internalNumber),
+  index('production_job_status_created_idx').on(table.status, table.createdAt.desc()),
+  index('production_job_product_created_idx').on(table.productVariantId, table.createdAt.desc()),
+  check('production_job_status_check', sql`${table.status} IN ('draft','ready','in_progress','paused','completed','cancelled')`),
+  check('production_job_quantity_positive', sql`${table.quantity} > 0`),
+  check('production_job_completed_nonnegative', sql`${table.completedQuantity} >= 0 AND ${table.completedQuantity} <= ${table.quantity}`),
+  check('production_job_rejected_nonnegative', sql`${table.rejectedQuantity} >= 0 AND ${table.rejectedQuantity} <= ${table.quantity}`),
+  check('production_job_result_within_quantity', sql`${table.completedQuantity} + ${table.rejectedQuantity} <= ${table.quantity}`),
+  check('production_job_completed_shape', sql`(${table.status} = 'completed') = (${table.completedAt} IS NOT NULL)`),
+]);
+
 export const productOption = pgTable('product_option', {
   id: uuid('id').primaryKey().defaultRandom(),
   code: text('code').notNull(),

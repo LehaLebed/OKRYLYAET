@@ -29,6 +29,7 @@ Initial implementations store controlled values as `text` with named `CHECK` con
 | `material_type` | `vinyl_ester_resin`, `fiberglass`, `gelcoat`, `pigment`, `hardener`, `release_agent`, `adhesive`, `packaging`, `other` | Master/recipe classification; not raw-material stock. |
 | `capability_status` | `active`, `paused`, `retired` | Only active capability can be selected for production. |
 | `production_order_status` | `draft`, `approved`, `queued`, `in_progress`, `quality_check`, `completed`, `cancelled` | Stock shortage never creates any status automatically. Staff approval is required before `approved`. |
+| `production_job_status` | `draft`, `ready`, `in_progress`, `paused`, `completed`, `cancelled` | Implemented execution-only job lifecycle. It does not plan demand, reserve stock, create an order or increment Tooling shots. |
 | `customer_type` | `person`, `organization` | Customer record form. |
 | `lead_status` | `new`, `contacted`, `qualified`, `converted`, `lost`, `archived` | Sales lead lifecycle. |
 | `demand_request_status` | `new`, `reviewing`, `normalized`, `declined`, `archived` | Status of the original submission; it is never deleted after normalization. |

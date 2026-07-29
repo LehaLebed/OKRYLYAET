@@ -29,4 +29,23 @@ describe('control navigation', () => {
       ],
     });
   });
+
+  it('keeps Production creation and records under the execution registry', () => {
+    expect(controlRouteMeta('/control/production/new')).toEqual({
+      title: 'Новое производственное задание',
+      breadcrumbs: [
+        { label: 'Производство' },
+        { label: 'Задания', href: '/control/production' },
+        { label: 'Новое задание' },
+      ],
+    });
+    expect(
+      controlRouteMeta('/control/production/job-123').breadcrumbs.map(
+        (item) => item.label,
+      ),
+    ).toEqual(['Производство', 'Задания', 'Задание']);
+    expect(
+      isControlLinkActive('/control/production/job-123', '/control/production'),
+    ).toBe(true);
+  });
 });

@@ -85,6 +85,13 @@
       "when": 1784925611000,
       "tag": "0011_tooling_product_integration",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1784925612000,
+      "tag": "0012_production_foundation",
+      "breakpoints": true
     }
   ]
 }

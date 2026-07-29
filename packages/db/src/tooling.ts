@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, ilike, isNull, ne, or, sql } from 'drizzle-orm';
+import { productionToolEligibility } from '@okrylyaet/domain/production';
 
 import { database } from './client';
 import {
@@ -287,6 +288,110 @@ export async function listToolProducts() {
     productRecord.variants.push({ id: row.variantId, side: row.side, sku: row.sku });
     return products;
   }, []);
+}
+
+/**
+ * Public Tooling read contract for Production. Consumers do not need to know
+ * how active compatibility and serviceability are stored.
+ */
+export async function listProductionToolSelections(
+  input: { productVariantId?: string } = {},
+) {
+  const rows = await database()
+    .select({
+      active: productVariantMold.active,
+      archivedAt: tool.archivedAt,
+      currentShots: tool.currentShots,
+      nextServiceAtShots: tool.nextServiceAtShots,
+      productId: product.id,
+      productName: product.publicName,
+      side: productVariant.side,
+      sku: productVariant.sku,
+      status: tool.status,
+      toolId: tool.id,
+      toolInternalNumber: tool.internalNumber,
+      toolName: tool.name,
+      variantId: productVariant.id,
+    })
+    .from(productVariant)
+    .innerJoin(product, eq(productVariant.productId, product.id))
+    .leftJoin(
+      productVariantMold,
+      and(
+        eq(productVariantMold.productVariantId, productVariant.id),
+        eq(productVariantMold.active, true),
+        isNull(productVariantMold.archivedAt),
+      ),
+    )
+    .leftJoin(tool, eq(productVariantMold.moldId, tool.id))
+    .where(
+      and(
+        eq(productVariant.active, true),
+        isNull(productVariant.archivedAt),
+        isNull(product.archivedAt),
+        input.productVariantId
+          ? eq(productVariant.id, input.productVariantId)
+          : undefined,
+      ),
+    )
+    .orderBy(asc(product.publicName), asc(productVariant.side), asc(productVariant.sku));
+
+  return rows.map((row) => {
+    if (
+      !row.toolId ||
+      !row.toolInternalNumber ||
+      !row.toolName ||
+      !row.status ||
+      row.currentShots === null
+    ) {
+      return {
+        eligible: false as const,
+        productId: row.productId,
+        productName: row.productName,
+        reason: 'inactive' as const,
+        side: row.side,
+        sku: row.sku,
+        tool: null,
+        variantId: row.variantId,
+      };
+    }
+
+    const eligibility = productionToolEligibility({
+      active: row.active === true,
+      archivedAt: row.archivedAt,
+      currentShots: row.currentShots,
+      nextServiceAtShots: row.nextServiceAtShots,
+      status: row.status,
+    });
+
+    return {
+      eligible: eligibility.eligible,
+      productId: row.productId,
+      productName: row.productName,
+      reason: eligibility.eligible ? null : eligibility.reason,
+      side: row.side,
+      sku: row.sku,
+      tool: {
+        id: row.toolId,
+        internalNumber: row.toolInternalNumber,
+        name: row.toolName,
+      },
+      variantId: row.variantId,
+    };
+  });
+}
+
+export async function resolveProductionToolSelection(
+  productVariantId: string,
+  toolId: string,
+) {
+  const selections = await listProductionToolSelections({ productVariantId });
+  return (
+    selections.find(
+      (selection) =>
+        selection.variantId === productVariantId && selection.tool?.id === toolId,
+    ) ?? null
+  );
 }
 
 export async function resolveTool(toolId: string) {
