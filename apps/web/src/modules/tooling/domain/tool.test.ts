@@ -4,6 +4,7 @@ import {
   calculateToolHealth,
   calculateToolResource,
   nextServiceLabel,
+  toolActivationAvailability,
   toolUseAvailability,
 } from './tool';
 
@@ -76,5 +77,12 @@ describe('tool resource', () => {
     expect(toolUseAvailability({ health: 'normal', status: 'repair' }).available).toBe(false);
     expect(toolUseAvailability({ health: 'normal', status: 'archived' }).available).toBe(false);
     expect(toolUseAvailability({ health: 'normal', status: 'production' }).available).toBe(true);
+  });
+
+  it('blocks activation only for archived tools and tools in repair', () => {
+    expect(toolActivationAvailability('archived').available).toBe(false);
+    expect(toolActivationAvailability('repair').available).toBe(false);
+    expect(toolActivationAvailability('maintenance').available).toBe(true);
+    expect(toolActivationAvailability('production').available).toBe(true);
   });
 });

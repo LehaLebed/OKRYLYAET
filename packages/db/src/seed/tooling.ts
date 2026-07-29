@@ -1,10 +1,19 @@
 import { eq } from 'drizzle-orm';
 
 import { database } from '../client';
-import { product, productVariant, productVariantMold, tool } from '../schema';
+import {
+  product,
+  productVariant,
+  productVariantMold,
+  tool,
+  toolLifecycleEvent,
+} from '../schema';
 
 const toolingDemo = [
   {
+    active: true,
+    activationEventKey: '550e8400-e29b-41d4-a716-446655440011',
+    createdEventKey: '550e8400-e29b-41d4-a716-446655440001',
     currentShots: 620,
     internalNumber: 'LC100-FENDER-L-MOLD',
     maxShots: 2_000,
@@ -17,6 +26,9 @@ const toolingDemo = [
     version: 1,
   },
   {
+    active: true,
+    activationEventKey: '550e8400-e29b-41d4-a716-446655440012',
+    createdEventKey: '550e8400-e29b-41d4-a716-446655440002',
     currentShots: 1_680,
     internalNumber: 'LC100-FENDER-R-MOLD',
     maxShots: 2_000,
@@ -29,6 +41,9 @@ const toolingDemo = [
     version: 1,
   },
   {
+    active: false,
+    activationEventKey: '550e8400-e29b-41d4-a716-446655440013',
+    createdEventKey: '550e8400-e29b-41d4-a716-446655440003',
     currentShots: 1_020,
     internalNumber: 'LC100-FENDER-L-MOLD-V2',
     maxShots: 1_000,
@@ -95,15 +110,58 @@ export async function seedToolingFoundation() {
       .where(eq(productVariant.sku, demo.variantSku))
       .limit(1);
     if (record && variant) {
+      const now = new Date();
       await db
         .insert(productVariantMold)
-        .values({ moldId: record.id, productVariantId: variant.id })
+        .values({
+          activatedAt: demo.active ? now : null,
+          active: demo.active,
+          moldId: record.id,
+          productVariantId: variant.id,
+        })
         .onConflictDoUpdate({
           target: [productVariantMold.productVariantId, productVariantMold.moldId],
-          set: { active: true, archivedAt: null },
+          set: {
+            activatedAt: demo.active ? now : null,
+            active: demo.active,
+            archivedAt: null,
+            inactivatedAt: demo.active ? null : now,
+            updatedAt: now,
+          },
         });
+      await db
+        .insert(toolLifecycleEvent)
+        .values({
+          comment: 'Development-only tooling demo.',
+          eventType: 'created',
+          idempotencyKey: demo.createdEventKey,
+          occurredOn: '2026-07-29',
+          recordedBySubject: 'seed:tooling',
+          shotCountAtEvent: demo.currentShots,
+          toolId: record.id,
+        })
+        .onConflictDoNothing({
+          target: [toolLifecycleEvent.toolId, toolLifecycleEvent.idempotencyKey],
+        });
+      if (demo.active) {
+        await db
+          .insert(toolLifecycleEvent)
+          .values({
+            eventType: 'activated',
+            idempotencyKey: demo.activationEventKey,
+            occurredOn: '2026-07-29',
+            productVariantId: variant.id,
+            recordedBySubject: 'seed:tooling',
+            shotCountAtEvent: demo.currentShots,
+            toolId: record.id,
+          })
+          .onConflictDoNothing({
+            target: [toolLifecycleEvent.toolId, toolLifecycleEvent.idempotencyKey],
+          });
+      }
     }
   }
 }
 
 export const toolingDemoCount = toolingDemo.length;
+export const toolingActiveDemoCount = toolingDemo.filter((record) => record.active).length;

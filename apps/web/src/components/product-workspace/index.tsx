@@ -4,11 +4,39 @@ import { useState } from 'react';
 import Link from 'next/link';
 import type { resolveProductWorkspace } from '@okrylyaet/db/product-workspace';
 
-import { saveProductContent } from '../../app/control/products/[productId]/actions';
-import { Badge, Button, Card, EmptyState, Field, Input, ProductMediaFrame, Textarea } from '../ui';
+import {
+  activateProductToolAction,
+  saveProductContent,
+} from '../../app/control/products/[productId]/actions';
+import {
+  calculateToolHealth,
+  toolActivationAvailability,
+  toolHealthLabels,
+  toolHealthTone,
+  toolStatusLabels,
+  toolStatusTone,
+  toolVariantSideLabel,
+} from '../../modules/tooling/domain/tool';
+import type {
+  ProductToolingCompatibility,
+} from '../../modules/tooling/application/tooling';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  Form,
+  FormSubmitButton,
+  Input,
+  ProductMediaFrame,
+  Select,
+  Textarea,
+} from '../ui';
+import { FormField } from '../ui/form-field';
 
 type Workspace = NonNullable<Awaited<ReturnType<typeof resolveProductWorkspace>>>;
-type Tab = 'overview' | 'content' | 'media' | 'configuration' | 'pricing' | 'production' | 'publishing';
+type Tab = 'overview' | 'content' | 'media' | 'configuration' | 'pricing' | 'tooling' | 'production' | 'publishing';
 
 const tabs: Array<{ id: Tab; label: string; hint: string }> = [
   { id: 'overview', label: 'Обзор', hint: 'Статус и ключевые показатели' },
@@ -16,14 +44,23 @@ const tabs: Array<{ id: Tab; label: string; hint: string }> = [
   { id: 'media', label: 'Медиа', hint: 'Роли изображений товара' },
   { id: 'configuration', label: 'Конфигурация', hint: 'Сценарий покупателя' },
   { id: 'pricing', label: 'Цены', hint: 'Цены по складам' },
-  { id: 'production', label: 'Производство', hint: 'Матрицы и операции' },
+  { id: 'tooling', label: 'Матрицы', hint: 'Совместимость и активная версия' },
+  { id: 'production', label: 'Производство', hint: 'Базовые операции' },
   { id: 'publishing', label: 'Публикация', hint: 'Статус каналов' },
 ];
 
 const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
 const roleTitle: Record<string, string> = { MAIN_PRODUCT: 'Главное изделие', ON_VEHICLE: 'На автомобиле', WHITE_GELCOAT: 'Белый гелькоут', BLACK_GELCOAT: 'Чёрный гелькоут', INNER_STRUCTURE: 'Внутренняя структура', FIBERGLASS: 'Стеклопластик', REINFORCEMENT: 'Усиление', MOUNTING_HOLES: 'Монтажные отверстия', ANTENNA_OPENING: 'Отверстие под антенну', SIDE_REPEATER: 'Повторитель поворота', MIRROR_INSERT: 'Закладная зеркала', PACKAGING: 'Упаковка', PAIR: 'Комплект', VIDEO: 'Видео', '360_VIEW': '360°' };
 
-export function ProductWorkspace({ workspace }: { workspace: Workspace }) {
+export function ProductWorkspace({
+  activationKeys,
+  tooling,
+  workspace,
+}: {
+  activationKeys: Record<string, string>;
+  tooling: ProductToolingCompatibility;
+  workspace: Workspace;
+}) {
   const [tab, setTab] = useState<Tab>('overview');
   const availability = workspace.inventory.onHand - workspace.inventory.reserved;
   const basePrice = workspace.prices[0]?.amountMinor ?? null;
@@ -61,6 +98,13 @@ export function ProductWorkspace({ workspace }: { workspace: Workspace }) {
         {tab === 'media' ? <Media workspace={workspace} /> : null}
         {tab === 'configuration' ? <Configuration workspace={workspace} /> : null}
         {tab === 'pricing' ? <Pricing workspace={workspace} /> : null}
+        {tab === 'tooling' ? (
+          <Tooling
+            activationKeys={activationKeys}
+            productId={workspace.item.id}
+            tooling={tooling}
+          />
+        ) : null}
         {tab === 'production' ? <Production workspace={workspace} /> : null}
         {tab === 'publishing' ? <Publishing workspace={workspace} /> : null}
       </section>
@@ -80,5 +124,113 @@ function Media({ workspace }: { workspace: Workspace }) { return <div className=
 
 function Configuration({ workspace }: { workspace: Workspace }) { return workspace.groups.length ? <div className="product-workspace__compact-list">{workspace.groups.map((group, index) => <article key={group.id}><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{group.title}</strong><small>{group.presentation}</small></div><Badge tone={group.active ? 'success' : 'neutral'}>{group.active ? 'Активна' : 'Скрыта'}</Badge></article>)}</div> : <EmptyState title="Сценарий не собран" description="Создайте группы в редакторе конфигурации." />; }
 function Pricing({ workspace }: { workspace: Workspace }) { return <div className="product-workspace__compact-list">{workspace.prices.map((price, index) => <article key={`${price.sellableId}-${index}`}><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{price.warehouseName}</strong><small>Активная цена</small></div><strong>{money.format(price.amountMinor / 100)}</strong></article>)}</div>; }
-function Production({ workspace }: { workspace: Workspace }) { return <div className="product-workspace__split"><Card><p className="eyebrow">МАТРИЦЫ</p><h3>Назначенные матрицы</h3>{workspace.molds.length ? <ul>{workspace.molds.map((mold) => <li key={mold.code}>{mold.name}</li>)}</ul> : <p>Не назначены.</p>}</Card><Card><p className="eyebrow">ОПЕРАЦИИ</p><h3>Базовый маршрут</h3>{workspace.operations.length ? <ol>{workspace.operations.map((operation) => <li key={`${operation.sortOrder}-${operation.title}`}>{operation.title}</li>)}</ol> : <p>Операции не назначены.</p>}</Card></div>; }
+function Tooling({
+  activationKeys,
+  productId,
+  tooling,
+}: {
+  activationKeys: Record<string, string>;
+  productId: string;
+  tooling: ProductToolingCompatibility;
+}) {
+  if (!tooling.length) {
+    return (
+      <EmptyState
+        description="У изделия пока нет физических вариантов для связи с матрицами."
+        title="Изделия не найдены"
+      />
+    );
+  }
+
+  return (
+    <div className="product-tooling">
+      {tooling.map((variant) => {
+        const activeTool = variant.tools.find((tool) => tool.active);
+        const candidates = variant.tools.filter((tool) => !tool.active);
+        const availableCandidates = candidates.filter(
+          (tool) => toolActivationAvailability(tool.status).available,
+        );
+        return (
+          <Card className="product-tooling__variant" key={variant.id}>
+            <header>
+              <div>
+                <p className="eyebrow">{toolVariantSideLabel(variant.side)}</p>
+                <h3>{variant.sku}</h3>
+              </div>
+              <Badge tone={activeTool ? 'success' : 'warning'}>
+                {activeTool ? 'Активная матрица назначена' : 'Нет активной матрицы'}
+              </Badge>
+            </header>
+
+            {variant.tools.length ? (
+              <div className="product-tooling__list">
+                {variant.tools.map((toolRecord) => {
+                  const health = calculateToolHealth(toolRecord);
+                  return (
+                    <article className={toolRecord.active ? 'is-active' : undefined} key={toolRecord.toolId}>
+                      <div>
+                        <Link href={`/control/tooling/${toolRecord.toolId}`}>
+                          {toolRecord.name} · v{toolRecord.version}
+                        </Link>
+                        <small>{toolRecord.internalNumber}</small>
+                      </div>
+                      <div className="product-tooling__badges">
+                        {toolRecord.active ? <Badge tone="success">Активна</Badge> : <Badge tone="neutral">Неактивна</Badge>}
+                        <Badge tone={toolStatusTone(toolRecord.status)}>
+                          {toolStatusLabels[toolRecord.status]}
+                        </Badge>
+                        <Badge tone={toolHealthTone(health)}>{toolHealthLabels[health]}</Badge>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <p>Связанные матрицы не назначены.</p>
+            )}
+
+            {availableCandidates.length ? (
+              <Form
+                action={activateProductToolAction.bind(null, productId)}
+                className="product-tooling__replacement"
+                warnOnDiscard={false}
+              >
+                <input
+                  name="idempotencyKey"
+                  type="hidden"
+                  value={activationKeys[variant.id] ?? ''}
+                />
+                <input name="productVariantId" type="hidden" value={variant.id} />
+                <FormField
+                  description="Переключение деактивирует прежнюю матрицу и сохраняет обе записи в истории."
+                  id={`replacementToolId-${variant.id}`}
+                  label={activeTool ? 'Новая активная матрица' : 'Активная матрица'}
+                  name="replacementToolId"
+                  required
+                >
+                  <Select name="replacementToolId" required>
+                    <option value="">Выберите матрицу</option>
+                    {availableCandidates.map((candidate) => (
+                      <option key={candidate.toolId} value={candidate.toolId}>
+                        {candidate.name} · v{candidate.version}
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+                <FormSubmitButton>
+                  {activeTool ? 'Заменить матрицу' : 'Активировать матрицу'}
+                </FormSubmitButton>
+              </Form>
+            ) : candidates.length ? (
+              <p className="product-workspace__muted">
+                Заменить матрицу сейчас нельзя: связанные версии находятся в ремонте или архиве.
+              </p>
+            ) : null}
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
+function Production({ workspace }: { workspace: Workspace }) { return <Card><p className="eyebrow">ОПЕРАЦИИ</p><h3>Базовый маршрут</h3>{workspace.operations.length ? <ol>{workspace.operations.map((operation) => <li key={`${operation.sortOrder}-${operation.title}`}>{operation.title}</li>)}</ol> : <p>Операции не назначены.</p>}</Card>; }
 function Publishing({ workspace }: { workspace: Workspace }) { return <div className="product-workspace__compact-list">{['Website', 'FarPost', 'Avito', 'Japancar'].map((channel, index) => <article key={channel}><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{channel}</strong><small>{channel === 'Website' ? 'Основной канал' : 'Канал продаж'}</small></div><Badge tone={channel === 'Website' && workspace.item.publicationStatus === 'published' ? 'success' : 'neutral'}>{channel === 'Website' && workspace.item.publicationStatus === 'published' ? 'Опубликован' : 'Не подключён'}</Badge></article>)}</div>; }

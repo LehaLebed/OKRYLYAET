@@ -16,7 +16,11 @@ export default async function NewToolPage() {
         </div>
         <Link className="ui-button ui-button--quiet" href="/control/tooling">К реестру</Link>
       </header>
-      <ToolForm action={createToolAction} products={products} />
+      <ToolForm
+        action={createToolAction}
+        lifecycleIdempotencyKey={crypto.randomUUID()}
+        products={products}
+      />
     </main>
   );
 }

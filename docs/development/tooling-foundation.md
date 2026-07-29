@@ -22,7 +22,7 @@ Migration `0009_tooling_foundation` adds:
 
 - identity: internal number, name, version and manufacturer;
 - lifecycle: status, timestamps and archival timestamp;
-- catalog link: the owning product plus existing variant links;
+- a legacy primary-product bridge plus existing physical-variant links;
 - location and acquisition facts;
 - current/max shot counters and service thresholds;
 - internal notes.
@@ -30,6 +30,11 @@ Migration `0009_tooling_foundation` adds:
 Money is stored as integer minor units. Dates are date-only values. Records are
 never deleted: archive changes status to `archived`, while restore returns the
 record to `draft` so operational readiness is not assumed.
+
+Migration `0011_tooling_product_integration` makes the existing
+`product_variant_mold` bridge canonical for many-to-many compatibility. The
+legacy `mold.product_id` becomes nullable and is not used to decide active
+compatibility. See [Tooling product integration](tooling-product-integration.md).
 
 ## Statuses
 
@@ -72,7 +77,7 @@ this seed.
 
 ## Extension boundary
 
-The Tooling maintenance sprint implements service and shot history only.
-Production work, inventory, automatic write-off and R&D remain separate future
-aggregates and must use the Tooling public contract rather than encode events in
-`notes`.
+The Tooling maintenance and product-integration sprints implement service/shot
+history, physical-variant compatibility and active replacement only. Production
+work, inventory, automatic write-off and R&D remain separate aggregates and
+must use the Tooling public contract rather than encode events in `notes`.

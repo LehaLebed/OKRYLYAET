@@ -17,7 +17,7 @@ A module may depend only on another module's public application interface. It ma
 | warehouses | Warehouse identity, location, fulfillment policy | Define where stock can be held or shipped. |
 | inventory | Ledger, balances, reservations, adjustments | State what physical variant is available or reserved at each warehouse. |
 | production | Production orders, queue, completion | Decide and track manufacture when stock is unavailable. |
-| tooling (`molds`) | Mold registry, resource counter and immutable maintenance/shot history | Establish the identity and declared state of a physical mold without owning production, inventory or R&D work. |
+| tooling (`molds`) | Mold registry, physical-variant compatibility, active version, resource counter and immutable lifecycle history | Establish the identity and declared state of a physical mold without owning production, inventory or R&D work. |
 | orders | Customer order and immutable commercial snapshots | Request price and stock/production actions; preserve history. |
 | customers | Customer and organization records, contact preferences | Manage customer business data independently from sign-in identity. |
 | inquiries and quotes | Raw customer conversations, qualification, proposals, line instructions | Turn a message into a truthful commercial promise without overwriting raw communication. |

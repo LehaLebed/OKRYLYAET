@@ -352,7 +352,22 @@ a { color: inherit; }
 .tooling-workspace__support a { color: var(--color-brand); font-weight: 700; text-decoration: none; }
 .tooling-workspace__related { border-top: 1px solid var(--color-border); display: grid; list-style: none; margin: var(--space-4) 0 0; padding: 0; }
 .tooling-workspace__related li { align-items: center; border-bottom: 1px solid var(--color-border); display: flex; gap: var(--space-3); justify-content: space-between; padding: var(--space-3) 0; }
+.tooling-workspace__related li > div { display: grid; gap: var(--space-1); }
 .tooling-workspace__related span { color: var(--color-text-secondary); font-size: var(--text-caption); }
+.tooling-compatibility-options { display: grid; gap: var(--space-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tooling-compatibility-options fieldset { border: 1px solid var(--color-border); border-radius: var(--radius-md); display: grid; gap: var(--space-2); margin: 0; padding: var(--space-4); }
+.tooling-compatibility-options legend { font-size: var(--text-label); font-weight: 800; padding: 0 var(--space-1); }
+.product-tooling { display: grid; gap: var(--space-4); }
+.product-tooling__variant { display: grid; gap: var(--space-5); }
+.product-tooling__variant > header { align-items: start; display: flex; gap: var(--space-4); justify-content: space-between; }
+.product-tooling__variant h3 { margin: var(--space-1) 0 0; }
+.product-tooling__list { border-top: 1px solid var(--color-border); display: grid; }
+.product-tooling__list article { align-items: center; border-bottom: 1px solid var(--color-border); display: flex; gap: var(--space-4); justify-content: space-between; padding: var(--space-4) 0; }
+.product-tooling__list article.is-active { background: var(--color-success-surface); margin-inline: calc(var(--space-3) * -1); padding-inline: var(--space-3); }
+.product-tooling__list article > div:first-child { display: grid; gap: var(--space-1); }
+.product-tooling__list article small { color: var(--color-text-secondary); }
+.product-tooling__badges { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: end; }
+.product-tooling__replacement { align-items: end; display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr) auto; }
 
 @media (max-width: 900px) {
   .tooling-dashboard { grid-template-columns: 1fr 1fr; }
@@ -372,5 +387,9 @@ a { color: inherit; }
   .tooling-shot-form { grid-template-columns: 1fr; }
   .tooling-shot-form .ui-button { width: 100%; }
   .tooling-event-timeline article > header { align-items: start; flex-direction: column; }
+  .tooling-compatibility-options { grid-template-columns: 1fr; }
+  .product-tooling__variant > header, .product-tooling__list article { align-items: start; flex-direction: column; }
+  .product-tooling__badges { justify-content: start; }
+  .product-tooling__replacement { align-items: stretch; grid-template-columns: 1fr; }
   .tooling-workspace__support { grid-template-columns: 1fr; }
 }

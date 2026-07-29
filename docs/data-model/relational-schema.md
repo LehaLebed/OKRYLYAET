@@ -252,18 +252,26 @@ The original draft terms `vehicle_generation` and `vehicle_configuration` below 
 ### `mold`
 
 - **Purpose:** physical mold master, exposed by the Tooling module.
-- **Columns:** `id uuid NN`; `internal_number text NN`; `name text NN`; `status text NN`; `product_id uuid NN`; `version integer NN`; `storage_location text N`; `manufacturer text N`; `manufactured_at date N`; `purchased_at date N`; `purchase_price_minor integer N`; `max_shots integer NN`; `current_shots integer NN`; `service_interval integer N`; `next_service_at_shots integer N`; `notes text N`; lifecycle timestamps.
-- **PK/FKs:** PK `id`; FK `product_id → product` restrict. Existing `product_variant_mold` links remain the variant compatibility bridge.
+- **Columns:** `id uuid NN`; `internal_number text NN`; `name text NN`; `status text NN`; legacy `product_id uuid N`; `version integer NN`; `storage_location text N`; `manufacturer text N`; `manufactured_at date N`; `purchased_at date N`; `purchase_price_minor integer N`; `max_shots integer NN`; `current_shots integer NN`; `service_interval integer N`; `next_service_at_shots integer N`; `notes text N`; lifecycle timestamps.
+- **PK/FKs:** PK `id`; nullable compatibility FK `product_id → product` restrict. `product_variant_mold` is the canonical many-to-many compatibility source.
 - **Constraints/indexes:** unique `internal_number`; controlled Tooling status; positive version/max resource; nonnegative price/current/next-service values; archive/status consistency; indexes `(status, updated_at DESC)` and `product_id`.
 - **Deletion/audit:** M; archive/restore only. Restore returns to `draft`; no physical record is deleted.
 
 ### `mold_lifecycle_event`
 
-- **Purpose:** immutable Tooling maintenance and shot-counter history.
-- **Columns:** `id uuid NN`; `mold_id uuid NN`; `event_type text NN`; `occurred_on date NN`; `performed_by text N`; `comment text N`; `shot_count_at_event integer NN`; `shot_delta integer N`; `recorded_by_subject text NN`; `idempotency_key uuid NN`; `created_at timestamptz NN`.
-- **PK/FKs:** PK `id`; FK `mold_id → mold` restrict.
-- **Constraints/indexes:** unique `(mold_id, idempotency_key)`; controlled event types; nonnegative count; positive delta only for `shot_increment`; performer required for maintenance; index `(mold_id, occurred_on DESC, created_at DESC)`.
+- **Purpose:** immutable Tooling creation, compatibility, maintenance and shot-counter history.
+- **Columns:** `id uuid NN`; `mold_id uuid NN`; optional `product_variant_id uuid N`; optional `related_mold_id uuid N`; `event_type text NN`; `occurred_on date NN`; `performed_by text N`; `comment text N`; `shot_count_at_event integer NN`; `shot_delta integer N`; `recorded_by_subject text NN`; `idempotency_key uuid NN`; `created_at timestamptz NN`.
+- **PK/FKs:** PK `id`; FKs `mold_id → mold`, `related_mold_id → mold`, `product_variant_id → product_variant`, all restrict.
+- **Constraints/indexes:** unique `(mold_id, idempotency_key)`; controlled event types and per-type shape; nonnegative count; positive delta only for `shot_increment`; performer required for maintenance; product variant required for activation/replacement and related mold required for replacement; timeline and product-variant indexes.
 - **Deletion/audit:** E; append-only, never update/delete.
+
+### `product_variant_mold`
+
+- **Purpose:** many-to-many compatibility between a physical ProductVariant and mold version, including the current active Tooling assignment.
+- **Columns:** `product_variant_id uuid NN`; `mold_id uuid NN`; `active boolean NN`; `activated_at timestamptz N`; `inactivated_at timestamptz N`; `created_at timestamptz NN`; `updated_at timestamptz NN`; `archived_at timestamptz N`.
+- **PK/FKs:** unique pair `(product_variant_id, mold_id)`; both FKs restrict.
+- **Constraints/indexes:** partial unique active row per ProductVariant; active rows require activation time and no inactive/archive time.
+- **Deletion/audit:** M; replacement deactivates, relationship removal archives, lifecycle details are append-only events.
 
 ### `production_capability`
 

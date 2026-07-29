@@ -72,7 +72,9 @@ Authenticated staff open `/control/products` to select a canonical product and t
 resource counters and immutable maintenance/shot history. It intentionally
 excludes production, warehouse, automatic write-off and R&D workflows. See the
 [Tooling foundation](docs/development/tooling-foundation.md) and
-[maintenance lifecycle](docs/development/tooling-maintenance.md).
+[maintenance lifecycle](docs/development/tooling-maintenance.md). Physical
+ProductVariant compatibility, mold versions and active replacement are
+documented in [Tooling product integration](docs/development/tooling-product-integration.md).
 
 ## Read first
 

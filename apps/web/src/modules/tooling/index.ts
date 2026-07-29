@@ -1,4 +1,5 @@
 export {
+  toolActivationInputFromFormData,
   toolInputFromFormData,
   toolListQuerySchema,
   toolMaintenanceInputFromFormData,
@@ -6,8 +7,11 @@ export {
 } from './application/tool-input';
 export {
   toolingRegistry,
+  type ProductToolingCompatibility,
+  type ToolActivationInput,
   type ToolAttentionFilter,
   type ToolDashboardSummary,
+  type ToolLifecycleAudit,
   type ToolListInput,
   type ToolListRecord,
   type ToolMaintenanceInput,
@@ -21,6 +25,7 @@ export {
   calculateToolResource,
   isToolServiceDue,
   nextServiceLabel,
+  toolActivationAvailability,
   toolHealthLabels,
   toolHealthTone,
   toolLifecycleEventLabels,
@@ -29,6 +34,7 @@ export {
   toolStatusTone,
   toolStatusValues,
   toolUseAvailability,
+  toolVariantSideLabel,
   type ActiveToolStatus,
   type ToolHealthState,
   type ToolLifecycleEventType,
